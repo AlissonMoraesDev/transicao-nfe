@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-ink text-slate-200 font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { @apply text-white; letter-spacing: -0.02em; }
+  h1, h2 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  body { line-height: 1.6; font-feature-settings: 'ss01', 'kern'; }
+  kbd { @apply rounded border border-slate-700 bg-slate-900/60 px-1.5 font-sans text-[0.8em] text-slate-300; }
+  :focus-visible { outline: 2px solid rgb(59 130 246 / .8); outline-offset: 2px; }
+  * { scrollbar-color: #334155 transparent; }
+  ::selection { background: rgba(59,130,246,.35); }
+}
+
+@layer components {
+  .glass { @apply bg-slate-900/70 backdrop-blur-md border border-slate-800 rounded-2xl; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tech/70 disabled:opacity-50; }
+  .btn-primary { @apply btn bg-ok text-ink hover:bg-emerald-400; }
+  .btn-ghost { @apply btn border border-slate-700 bg-slate-900/60 text-slate-200 hover:bg-slate-800; }
+  .num { font-variant-numeric: tabular-nums; }
+  /* Área da etapa: começa abaixo do cabeçalho e termina acima do menu, para nada ficar coberto. */
+  .palco { position: absolute; left: 0; right: 0; top: 5.25rem; bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+  .presenting .palco { top: 0; bottom: 0; }
+  .borda-suave { mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 1.75rem), transparent); }
+}
+
+/* Celular deitado: o cabeçalho encolhe para sobrar altura para o conteúdo. */
+@media (max-height: 520px) {
+  .titulo-topo { display: none !important; }
+  .cabecalho { margin-bottom: 1rem; }
+  .cabecalho h2 { font-size: 1.5rem; }
+  .cabecalho p { margin-top: 0.25rem; font-size: 0.875rem; }
+  .palco { top: 2.25rem; bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+
+
+.scroll-slim::-webkit-scrollbar { width: 8px; }
+.scroll-slim::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; }
+
+.presenting { cursor: default; }
+.presenting.idle, .presenting.idle * { cursor: none !important; }
+
+/* ---------- Impressão: só o resumo do plano ---------- */
+#print-area { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #print-area, #print-area * { visibility: visible !important; }
+  #print-area { display: block !important; position: absolute; inset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Menos movimento, não menos feedback: transições de cor e opacidade continuam; loops e giros param. */
+  .animate-ping, .animate-pulse { animation: none !important; }
+  html { scroll-behavior: auto; }
+}

@@ -1,0 +1,212 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { AtSign, BadgeCheck, CalendarRange, ClipboardList, CreditCard, Hash, IdCard, Loader2, MapPin, Send, Wallet, XCircle } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { SlideHeader, rise, stagger } from '../ui'
+import type { SlideProps } from './registry'
+
+type Cenario = 'ok' | 'erro'
+
+const CADASTRO = {
+  ok: {
+    razao: 'Prefeitura Municipal de Vale Verde',
+    cnpj: '12.345.678/0001-95',
+    cnpjStatus: 'Ativo na Receita Federal',
+    ie: '9 · Não Contribuinte',
+    endereco: 'Praça da Matriz, 100 · Centro · Vale Verde/AL · 57230-000',
+    email: 'nfe.compras@valeverde.al.gov.br',
+  },
+  erro: {
+    razao: 'Prefeitura Municipal de Vale Verde',
+    cnpj: '12.345.678/0001-95',
+    cnpjStatus: 'Ativo na Receita Federal',
+    ie: '1 · Contribuinte do ICMS',
+    endereco: 'Centro · Vale Verde/AL',
+    email: '—',
+  },
+}
+
+const CHECKS = [
+  { icon: IdCard, titulo: 'CNPJ válido e ativo', campo: 'cnpj' as const },
+  { icon: Hash, titulo: 'Indicador de IE correto', campo: 'ie' as const },
+  { icon: MapPin, titulo: 'Endereço completo + e-mail para XML/DANFE', campo: 'endereco' as const },
+]
+
+const FORMAS = [
+  {
+    icon: ClipboardList,
+    titulo: 'Ordem digital numerada',
+    texto: 'O gestor de frota autoriza cada abastecimento por sistema ou e-mail institucional: placa, motorista, combustível e limite.',
+  },
+  {
+    icon: Wallet,
+    titulo: 'Cota por órgão e empenho',
+    texto: 'Cada secretaria tem saldo próprio ligado ao empenho. O posto acompanha o consumo antes de o saldo acabar.',
+  },
+  {
+    icon: CreditCard,
+    titulo: 'Cartão ou tag de frota',
+    texto: 'Veículo e motorista são identificados na bomba, o que reduz digitação e troca de órgão na nota.',
+  },
+  {
+    icon: CalendarRange,
+    titulo: 'Conferência em calendário fixo',
+    texto: 'Toda semana, cruzar ordens e NF-es; no fim do período, o órgão atesta e a fatura segue para liquidação.',
+  },
+]
+
+export default function SlideException(_: SlideProps) {
+  const [cenario, setCenario] = useState<Cenario>('ok')
+  const [status, setStatus] = useState<'idle' | 'enviando' | 'feito'>('idle')
+  const cad = CADASTRO[cenario]
+  const okItem = (i: number) => cenario === 'ok' || i === 0
+
+  const timer = useRef<number>()
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  const emitir = () => {
+    if (status === 'enviando') return
+    setStatus('enviando')
+    timer.current = window.setTimeout(() => setStatus('feito'), 1300)
+  }
+
+  return (
+    <motion.div variants={stagger} initial="hidden" animate="show">
+      <SlideHeader
+        titulo="Como o órgão organiza as ordens de abastecimento"
+        sub="Quatro formas de o cliente do posto controlar quem abastece, quanto e em qual órgão, para a fatura fechar sem divergência."
+      />
+
+      {/* Formas de organização */}
+      <motion.ul variants={stagger} className="grid gap-x-10 md:grid-cols-2">
+        {FORMAS.map((f) => (
+          <motion.li key={f.titulo} variants={rise} className="flex gap-4 border-t border-slate-800 py-4">
+            <f.icon className="mt-1 h-5 w-5 shrink-0 text-emerald-300" />
+            <div>
+              <h3 className="text-base font-bold">{f.titulo}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate-300">{f.texto}</p>
+            </div>
+          </motion.li>
+        ))}
+      </motion.ul>
+
+      {/* Cadastro que evita rejeição */}
+      <motion.div variants={rise} className="glass mt-5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-bold">Cadastro que evita rejeição</h3>
+            <p className="text-sm text-slate-400">Confira 3 dados do órgão antes do abastecimento, para a NF-e não travar no caixa.</p>
+          </div>
+          <div className="inline-flex rounded-xl border border-slate-800 bg-ink/60 p-1 text-xs font-semibold">
+            {(['ok', 'erro'] as const).map((c) => (
+              <button
+                key={c}
+                aria-pressed={cenario === c}
+                onClick={() => {
+                  window.clearTimeout(timer.current)
+                  setCenario(c)
+                  setStatus('idle')
+                }}
+                className={`rounded-lg px-3 py-1.5 transition-colors ${
+                  cenario === c ? (c === 'ok' ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200') : 'text-slate-400'
+                }`}
+              >
+                {c === 'ok' ? 'Cadastro correto' : 'Cadastro com falhas'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <ul className="space-y-3">
+            {CHECKS.map((c, i) => {
+              const ok = okItem(i)
+              return (
+                <motion.li
+                  key={c.titulo + cenario}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  className={`flex gap-3 rounded-xl border p-3.5 ${
+                    ok ? 'border-emerald-500/25 bg-emerald-500/[0.05]' : 'border-red-500/30 bg-red-500/[0.06]'
+                  }`}
+                >
+                  <span className={`num grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm font-bold ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}`}>
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-white">
+                      {c.titulo}
+                      <span className="sr-only">{ok ? ': correto' : ': com falha'}</span>
+                    </p>
+                    {i === 1 && (
+                      <p className="mt-1 text-xs text-slate-400">
+                        Prefeituras e órgãos públicos geralmente são <b className="text-sky-300">Não Contribuintes — Indicador 9</b>, sem IE informada.
+                      </p>
+                    )}
+                    {!ok && (
+                      <p className="mt-1 text-xs font-medium text-red-300">
+                        {i === 1 ? 'Indicador 1 exige IE válida — a SEFAZ rejeita a nota.' : 'Faltam o logradouro, o CEP e o e-mail que recebe o XML.'}
+                      </p>
+                    )}
+                  </div>
+                </motion.li>
+              )
+            })}
+          </ul>
+
+          {/* Ficha + emissão */}
+          <div className="rounded-xl border border-slate-800 bg-ink/60 p-4">
+            <p className="text-xs uppercase tracking-wider text-slate-400">Cadastro do cliente no ERP</p>
+            <dl className="mt-3 space-y-2 text-sm">
+              <Campo k="Razão social" v={cad.razao} />
+              <Campo k="CNPJ" v={`${cad.cnpj} · ${cad.cnpjStatus}`} ok />
+              <Campo k="Indicador IE" v={cad.ie} ok={okItem(1)} />
+              <Campo k="Endereço" v={cad.endereco} ok={okItem(2)} />
+              <Campo k="E-mail XML" v={cad.email} ok={okItem(2)} icon />
+            </dl>
+            <button onClick={emitir} aria-disabled={status === 'enviando'} className="btn-primary mt-4 w-full aria-disabled:cursor-wait aria-disabled:opacity-60">
+              {status === 'enviando' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              Simular emissão da NF-e (mod. 55)
+            </button>
+            <div role="status">
+            <AnimatePresence mode="wait">
+              {status === 'feito' && (
+                <motion.div
+                  key={cenario}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className={`mt-3 flex items-start gap-2 rounded-lg p-3 text-sm ${
+                    cenario === 'ok' ? 'bg-emerald-500/10 text-emerald-200' : 'bg-red-500/10 text-red-200'
+                  }`}
+                >
+                  {cenario === 'ok' ? <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
+                  {cenario === 'ok'
+                    ? 'Simulação: SEFAZ 100, uso da NF-e autorizado. Na venda real, entregue o DANFE e envie o XML para nfe.compras@valeverde.al.gov.br.'
+                    : 'Simulação: NF-e rejeitada por falha no cadastro do destinatário. Corrija o indicador de IE, complete endereço e e-mail e emita de novo.'}
+                </motion.div>
+              )}
+            </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+function Campo({ k, v, ok, icon }: { k: string; v: string; ok?: boolean; icon?: boolean }) {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-slate-800/70 pb-2 last:border-0">
+      <dt className="shrink-0 text-slate-400">{k}</dt>
+      <dd
+        className={`flex min-w-0 items-center justify-end gap-1 text-right font-mono text-xs [overflow-wrap:anywhere] ${
+          ok === undefined ? 'text-slate-200' : ok ? 'text-emerald-300' : 'text-red-300'
+        }`}
+      >
+        {icon && <AtSign className="h-3 w-3" />}
+        {v}
+      </dd>
+    </div>
+  )
+}
