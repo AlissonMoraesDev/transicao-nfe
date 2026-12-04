@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { FileText, Maximize2, Receipt } from 'lucide-react'
+import { useRef } from 'react'
 import { SLIDES } from './slides/registry'
 
 type Props = {
@@ -7,6 +8,7 @@ type Props = {
   total: number
   presenting: boolean
   onTogglePresent: () => void
+  onToqueTriplo: () => void
 }
 
 const DOC_TONE = {
@@ -15,11 +17,21 @@ const DOC_TONE = {
   ok: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200',
 } as const
 
-export function TopBar({ index, total, presenting, onTogglePresent }: Props) {
+export function TopBar({ index, total, presenting, onTogglePresent, onToqueTriplo }: Props) {
+  // Três toques no cabeçalho (fora dos botões) em até 600 ms: acesso discreto ao Modo Consultor
+  const toques = useRef<number[]>([])
+  const contarToque = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    const agora = e.timeStamp
+    toques.current = [...toques.current.filter((t) => agora - t < 600), agora]
+    if (toques.current.length < 3) return
+    toques.current = []
+    onToqueTriplo()
+  }
   const pct = ((index + 1) / total) * 100
   const doc = SLIDES[index].doc
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <header className="cabecalho-fixo fixed inset-x-0 top-0 z-40 touch-manipulation select-none" onClick={contarToque}>
       {/* Barra de progresso */}
       <div className="h-1 w-full overflow-hidden bg-slate-800/60">
         <motion.div

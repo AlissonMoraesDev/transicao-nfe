@@ -24,5 +24,7 @@ export function useDeviceCapabilities() {
     touch: useMediaQuery('(pointer: coarse)'),
     /** Largura de celular */
     mobile: useMediaQuery('(max-width: 767px)'),
+    /** Cabe uma gaveta lateral ao lado do conteúdo */
+    largo: useMediaQuery('(min-width: 1024px)'),
   }
 }

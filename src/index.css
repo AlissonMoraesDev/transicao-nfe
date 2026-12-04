@@ -58,6 +58,33 @@
 .presenting { cursor: default; }
 .presenting.idle, .presenting.idle * { cursor: none !important; }
 
+/* ---------- Modo Consultor ---------- */
+/* Telas menores: folha inferior acima da navegação; a etapa termina onde a folha começa. */
+.folha-consultor { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+@media (max-width: 767px) {
+  .folha-consultor { bottom: calc(4.125rem + max(0.5rem, env(safe-area-inset-bottom)) - 0.125rem); }
+}
+@media (max-width: 1023px) {
+  .consultor-aberto:not(.consultor-expandido) .palco { bottom: calc(45dvh + 5rem + env(safe-area-inset-bottom)); }
+}
+/* Celular deitado: cabeçalho do painel em uma linha e altura própria, para sobrar espaço às notas. */
+@media (max-width: 1023px) and (max-height: 520px) {
+  .consultor-cab { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .consultor-cab > :first-child { flex: 1; flex-direction: row-reverse; }
+  .folha-consultor { height: 12.5rem !important; }
+  .consultor-expandido .folha-consultor { height: calc(100dvh - 6.5rem) !important; }
+  .consultor-aberto:not(.consultor-expandido) .palco { bottom: calc(17.5rem + env(safe-area-inset-bottom)); }
+}
+/* Computador: gaveta à direita; tudo recua para nada ficar coberto. */
+:root { --gaveta: 23.75rem; }
+@media (min-width: 1280px) { :root { --gaveta: 26.25rem; } }
+@media (min-width: 1024px) {
+  .consultor-aberto .palco, .consultor-aberto .cabecalho-fixo { right: var(--gaveta); }
+  .consultor-aberto nav.glass, .consultor-aberto .aviso { left: calc(50% - var(--gaveta) / 2); }
+  .consultor-aberto .sair-apresentacao { right: calc(var(--gaveta) + 1rem); }
+  .consultor-aberto .contador { right: calc(var(--gaveta) + 1.5rem); }
+}
+
 /* ---------- Impressão: só o resumo do plano ---------- */
 #print-area { display: none; }
 @media print {

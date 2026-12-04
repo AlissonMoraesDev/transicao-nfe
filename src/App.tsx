@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Maximize2, X } from 'lucide-react'
+import { Maximize2, Mic, X } from 'lucide-react'
 import { TopBar } from './components/TopBar'
 import { Dock } from './components/Dock'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -12,9 +12,12 @@ const SlideSimulator = lazy(() => import('./components/slides/SlideSimulator'))
 const SlideWorkflow = lazy(() => import('./components/slides/SlideWorkflow'))
 const SlideException = lazy(() => import('./components/slides/SlideException'))
 const SlideChecklist = lazy(() => import('./components/slides/SlideChecklist'))
+const PresenterPanel = lazy(() => import('./components/PresenterPanel'))
 import { usePresentation } from './hooks/usePresentation'
 import { usePersistentState } from './hooks/usePersistentState'
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities'
+import { usePresenterMode } from './hooks/usePresenterMode'
+import { useMeetingTimer } from './hooks/useMeetingTimer'
 import { POSTO } from './data/content'
 
 const variants = {
@@ -28,7 +31,7 @@ export default function App() {
   const pres = usePresentation()
   const { touch: dedo } = useDeviceCapabilities()
   // ms = null mantém o aviso na tela até o próximo
-  const [toast, setToast] = useState<{ msg: string; ms: number | null } | null>(null)
+  const [toast, setToast] = useState<{ msg: string; ms: number | null; consultor?: boolean } | null>(null)
   useEffect(() => {
     if (!toast?.ms) return
     const id = window.setTimeout(() => setToast(null), toast.ms)
@@ -36,6 +39,17 @@ export default function App() {
   }, [toast])
   const [summaryOpen, setSummaryOpen] = useState(false)
   const closeSummary = useCallback(() => setSummaryOpen(false), [])
+
+  const avisarConsultor = useCallback(() => setToast({ msg: 'Modo Consultor disponível (Tecla P)', ms: 3000, consultor: true }), [])
+  const consultorModo = usePresenterMode({ bloqueado: summaryOpen, onAviso: avisarConsultor })
+  const { alternar: alternarConsultor } = consultorModo
+  const timer = useMeetingTimer()
+  const [expandido, setExpandido] = useState(false)
+  // O painel só é baixado quando alguém o abre; depois fica montado para animar a saída
+  const [usouPainel, setUsouPainel] = useState(false)
+  useEffect(() => {
+    if (consultorModo.estado !== 'fechado') setUsouPainel(true)
+  }, [consultorModo.estado])
 
   // Estado do checklist (Etapa 6) — persiste no navegador
   const [feitos, setFeitos] = usePersistentState<Record<string, boolean>>('nfe55:checklist', {})
@@ -102,13 +116,17 @@ export default function App() {
         case 'F':
           pres.toggle()
           break
+        case 'p':
+        case 'P':
+          if (!e.repeat) alternarConsultor()
+          break
         default:
           if (/^[1-6]$/.test(e.key)) go(Number(e.key) - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [next, prev, go, total, pres, summaryOpen])
+  }, [next, prev, go, total, pres, summaryOpen, alternarConsultor])
 
   // Escala tipográfica para projetor no modo apresentação
   useEffect(() => {
@@ -220,7 +238,9 @@ export default function App() {
 
   return (
     <div
-      className={`relative h-screen overflow-hidden supports-[height:100dvh]:h-[100dvh] supports-[overflow:clip]:overflow-clip ${pres.presenting ? 'presenting' : ''} ${pres.idle ? 'idle' : ''}`}
+      className={`relative h-screen overflow-hidden supports-[height:100dvh]:h-[100dvh] supports-[overflow:clip]:overflow-clip ${pres.presenting ? 'presenting' : ''} ${pres.idle ? 'idle' : ''} ${
+        consultorModo.estado === 'aberto' ? `consultor-aberto ${expandido ? 'consultor-expandido' : ''}` : ''
+      }`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => (touch.current = null)}
@@ -234,6 +254,7 @@ export default function App() {
         total={total}
         presenting={pres.presenting}
         onTogglePresent={pres.toggle}
+        onToqueTriplo={alternarConsultor}
       />
 
       <main className="palco">
@@ -283,14 +304,14 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onClick={pres.exit}
-            className="btn-ghost fixed right-4 top-4 z-40 !px-3 !py-2 text-xs"
+            className="btn-ghost sair-apresentacao fixed right-4 top-4 z-40 !px-3 !py-2 text-xs"
           >
             <X className="h-4 w-4" /> Sair da apresentação
           </motion.button>
         )}
       </AnimatePresence>
       {pres.presenting && (
-        <div className="num pointer-events-none fixed bottom-5 right-6 z-30 text-sm font-semibold text-slate-400">
+        <div className="num contador pointer-events-none fixed bottom-5 right-6 z-30 text-sm font-semibold text-slate-400">
           {String(index + 1).padStart(2, '0')} <span className="text-slate-700">/ {String(total).padStart(2, '0')}</span>
         </div>
       )}
@@ -305,13 +326,34 @@ export default function App() {
             initial={{ opacity: 0, y: 16, x: '-50%' }}
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={{ opacity: 0, y: 16, x: '-50%' }}
-            className="glass fixed bottom-28 left-1/2 z-[70] flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 px-4 py-2.5 text-sm text-slate-200 shadow-2xl"
+            className="glass aviso fixed bottom-28 left-1/2 z-[70] flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 px-4 py-2.5 text-sm text-slate-200 shadow-2xl"
           >
-            <Maximize2 className="h-4 w-4 shrink-0 text-tech" />
+            {toast.consultor ? (
+              <Mic className="h-4 w-4 shrink-0 text-amber-300" />
+            ) : (
+              <Maximize2 className="h-4 w-4 shrink-0 text-tech" />
+            )}
             {toast.msg}
           </motion.div>
         )}
       </AnimatePresence>
+
+      {usouPainel && (
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <PresenterPanel
+              estado={consultorModo.estado}
+              index={index}
+              timer={timer}
+              expandido={expandido}
+              setExpandido={setExpandido}
+              abrir={consultorModo.abrir}
+              minimizar={consultorModo.minimizar}
+              fechar={consultorModo.fechar}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
 
       <PlanSummaryModal
         open={summaryOpen}
