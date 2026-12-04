@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { AtSign, BadgeCheck, CalendarRange, ClipboardList, CreditCard, Hash, IdCard, Loader2, MapPin, Send, Wallet, XCircle } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { SlideHeader, rise, stagger } from '../ui'
 import type { SlideProps } from './registry'
 
@@ -155,14 +155,14 @@ export default function SlideException(_: SlideProps) {
           </ul>
 
           {/* Ficha + emissão */}
-          <div className="rounded-xl border border-slate-800 bg-ink/60 p-4">
-            <p className="text-xs uppercase tracking-wider text-slate-400">Cadastro do cliente no ERP</p>
+          <div className="ficha rounded-xl border border-slate-800 bg-ink/60 p-3 sm:p-4">
+            <h4 className="text-sm font-semibold text-white">Cadastro do cliente no ERP</h4>
             <dl className="mt-3 space-y-2 text-sm">
-              <Campo k="Razão social" v={cad.razao} />
-              <Campo k="CNPJ" v={`${cad.cnpj} · ${cad.cnpjStatus}`} ok />
-              <Campo k="Indicador IE" v={cad.ie} ok={okItem(1)} />
-              <Campo k="Endereço" v={cad.endereco} ok={okItem(2)} />
-              <Campo k="E-mail XML" v={cad.email} ok={okItem(2)} icon />
+              <Campo k="Razão social" v={[cad.razao]} livre />
+              <Campo k="CNPJ" v={[cad.cnpj, cad.cnpjStatus]} ok />
+              <Campo k="Indicador IE" v={[cad.ie]} ok={okItem(1)} />
+              <Campo k="Endereço" v={cad.endereco.split(' · ')} ok={okItem(2)} />
+              <Campo k="E-mail XML" v={cad.email.split(/(?<=@)/)} junto ok={okItem(2)} icon />
             </dl>
             <button onClick={emitir} aria-disabled={status === 'enviando'} className="btn-primary mt-4 w-full aria-disabled:cursor-wait aria-disabled:opacity-60">
               {status === 'enviando' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -195,17 +195,22 @@ export default function SlideException(_: SlideProps) {
   )
 }
 
-function Campo({ k, v, ok, icon }: { k: string; v: string; ok?: boolean; icon?: boolean }) {
+/** Cada trecho do valor quebra inteiro: CNPJ, CEP e domínio do e-mail nunca se partem no meio. */
+function Campo({ k, v, ok, icon, junto, livre }: { k: string; v: string[]; ok?: boolean; icon?: boolean; junto?: boolean; livre?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-slate-800/70 pb-2 last:border-0">
-      <dt className="shrink-0 text-slate-400">{k}</dt>
-      <dd
-        className={`flex min-w-0 items-center justify-end gap-1 text-right font-mono text-xs [overflow-wrap:anywhere] ${
-          ok === undefined ? 'text-slate-200' : ok ? 'text-emerald-300' : 'text-red-300'
-        }`}
-      >
-        {icon && <AtSign className="h-3 w-3" />}
-        {v}
+    <div className="campo border-b border-slate-800/70 pb-2 last:border-0">
+      <dt className="text-xs text-slate-400">{k}</dt>
+      <dd className={`min-w-0 break-words font-mono text-xs ${ok === undefined ? 'text-slate-200' : ok ? 'text-emerald-300' : 'text-red-300'}`}>
+        {icon && <AtSign className="mr-1 inline h-3 w-3 align-[-0.125em]" aria-hidden />}
+        {v.map((p, i) => (
+          <Fragment key={i}>
+            {i > 0 && (junto ? <wbr /> : ' ')}
+            <span className={livre ? '' : 'inline-block max-w-full'}>
+              {p}
+              {!junto && i < v.length - 1 && ' ·'}
+            </span>
+          </Fragment>
+        ))}
       </dd>
     </div>
   )

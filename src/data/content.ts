@@ -3,10 +3,12 @@
 export const VIGENCIA = new Date('2026-12-14T00:00:00-03:00')
 export const VIGENCIA_LABEL = '14/12/2026'
 
+export const CONSULTOR_PADRAO = 'Alisson Moraes'
+
 export const CONSULTORIA = {
-  nome: 'Vértice Gestão Fiscal & Sistemas',
+  nome: CONSULTOR_PADRAO,
   slogan: 'Consultoria em automação comercial para postos e varejo',
-  contato: 'contato@verticefiscal.com.br · (82) 3214-5870',
+  contato: 'alissonmoraesdev@gmail.com · (79) 98156-6286',
 }
 
 export const POSTO = {

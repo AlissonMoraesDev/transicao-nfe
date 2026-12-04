@@ -228,7 +228,7 @@ export function buildChecklistPdf(dados: PlanoPdfInput): jsPDF {
   font('normal', 8.5)
   const sw = (CW - 14) / 2
   const assCliente = doc.splitTextToSize(input.cliente || ' ', sw) as string[]
-  const assConsultor = doc.splitTextToSize(`${input.consultor} · ${CONSULTORIA.nome}`, sw) as string[]
+  const assConsultor = doc.splitTextToSize(input.consultor, sw) as string[]
   ensure(14 + Math.max(assCliente.length, assConsultor.length) * 4)
   y += 11
   stroke(C.mute)

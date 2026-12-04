@@ -33,7 +33,7 @@ Reunião presencial com projetor, em tela cheia, com o consultor navegando por t
 
 ## Brand Commitments
 
-Os dados da consultoria (Vértice Gestão Fiscal & Sistemas), do posto (Auto Posto Litoral Ltda), da prefeitura (Vale Verde) e os CNPJs, contatos, veículos e vendas são fictícios e servem de exemplo. O consultor os edita em `src/data/content.ts`. Nenhum desses nomes é compromisso de marca.
+O consultor e o contato são reais (Alisson Moraes, que assina sem nome de empresa). Os dados do posto (Auto Posto Litoral Ltda), da prefeitura (Vale Verde) e os CNPJs, contatos, veículos e vendas são fictícios e servem de exemplo. O consultor os edita em `src/data/content.ts`. Nenhum desses nomes é compromisso de marca.
 
 ## Evidence on Hand
 

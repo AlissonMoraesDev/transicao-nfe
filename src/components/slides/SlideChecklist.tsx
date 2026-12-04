@@ -176,7 +176,14 @@ export default function SlideChecklist({
         <span>
           <b className="font-semibold text-slate-400">{CONSULTORIA.nome}</b> · {CONSULTORIA.slogan}
         </span>
-        <span>{CONSULTORIA.contato}</span>
+        <span className="flex flex-wrap gap-x-1.5">
+          {CONSULTORIA.contato.split(' · ').map((p, i) => (
+            <span key={p} className="whitespace-nowrap">
+              {i > 0 && '· '}
+              {p}
+            </span>
+          ))}
+        </span>
       </motion.footer>
     </motion.div>
   )

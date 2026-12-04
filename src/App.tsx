@@ -18,7 +18,7 @@ import { usePersistentState } from './hooks/usePersistentState'
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities'
 import { usePresenterMode } from './hooks/usePresenterMode'
 import { useMeetingTimer } from './hooks/useMeetingTimer'
-import { POSTO } from './data/content'
+import { CONSULTOR_PADRAO, POSTO } from './data/content'
 
 const variants = {
   enter: (dir: number) => ({ opacity: 0, y: 20, x: dir * 40 }),
@@ -54,7 +54,11 @@ export default function App() {
   // Estado do checklist (Etapa 6) — persiste no navegador
   const [feitos, setFeitos] = usePersistentState<Record<string, boolean>>('nfe55:checklist', {})
   const [cliente, setCliente] = usePersistentState('nfe55:cliente', POSTO.razao)
-  const [consultor, setConsultor] = usePersistentState('nfe55:consultor', 'Ricardo Albuquerque')
+  const [consultor, setConsultor] = usePersistentState('nfe55:consultor', CONSULTOR_PADRAO)
+  // Navegadores que já abriram a apresentação guardaram o nome de exemplo antigo
+  useEffect(() => {
+    if (consultor === 'Ricardo Albuquerque') setConsultor(CONSULTOR_PADRAO)
+  }, [consultor, setConsultor])
 
   const total = SLIDES.length
 

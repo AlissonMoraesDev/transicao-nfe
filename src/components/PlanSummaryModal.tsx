@@ -207,7 +207,7 @@ function PlanoDocumento({
         <div className="break-words border-t border-slate-400 pt-1.5">
           Consultor responsável
           <br />
-          {consultor} · {CONSULTORIA.nome}
+          {consultor}
         </div>
       </div>
       <p className="mt-8 border-t border-slate-200 pt-2 text-[11px] text-slate-400">

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, Check, ClipboardCheck, Droplets, FileCheck2, Fuel, Loader2, Printer, RotateCcw, ScanLine, ShoppingCart, Wrench } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { DURACAO_VOO, semMovimento, temTransicao, transformar, voar } from '../../lib/documento'
 import { SlideHeader, rise, stagger } from '../ui'
 import { POSTO, PREFEITURA, VENDAS, brl, qtdFmt, totalVenda, type Venda } from '../../data/content'
 import type { SlideProps } from './registry'
@@ -29,17 +30,60 @@ export default function SlideSimulator(_: SlideProps) {
   const [historico, setHistorico] = useState<Nota[]>([])
   const [atual, setAtual] = useState<Nota | null>(null)
   const timers = useRef<number[]>([])
+  // Nota emitida que ainda está a caminho da fatura do órgão
+  const [emVoo, setEmVoo] = useState<number | null>(null)
+  const faturas = useRef<Partial<Record<Venda['id'], HTMLDivElement | null>>>({})
+  const pararVoo = useRef<() => void>()
   const impressora = useRef<HTMLDivElement>(null)
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout)
+      pararVoo.current?.()
+    },
+    [],
+  )
+
+  // Depois que a NF-e aparece, uma etiqueta dela voa até a fatura do órgão
+  useEffect(() => {
+    if (!atual || emVoo !== atual.n) return
+    let saida: number
+    let pouso: number
+    // Dá tempo de ler a nota, traz a fatura para a tela e só então mede o trajeto
+    const rolar = window.setTimeout(() => {
+      const para = faturas.current[atual.v.id]
+      if (!para) return setEmVoo(null)
+      para.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      saida = window.setTimeout(() => {
+        const de = impressora.current?.querySelector('[data-total]')
+        if (!de) return setEmVoo(null)
+        pararVoo.current = voar(de, para, `NF-e ${atual.n} · ${brl(atual.total)}`)
+        pouso = window.setTimeout(() => setEmVoo(null), DURACAO_VOO)
+      }, 550)
+    }, 2200)
+    return () => {
+      window.clearTimeout(rolar)
+      window.clearTimeout(saida)
+      window.clearTimeout(pouso)
+      pararVoo.current?.()
+    }
+  }, [atual, emVoo])
 
   const processando = fase >= 0 && fase < PASSOS.length + 1 && !atual
+
+  // Em tela estreita o documento fica abaixo do painel: leva a pessoa até ele
+  const mostrarDocumento = () => {
+    if (!window.matchMedia('(max-width: 1023px)').matches) return
+    impressora.current?.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' })
+  }
 
   const registrar = () => {
     if (processando) return
     timers.current.forEach(clearTimeout)
+    setEmVoo(null)
     setAtual(null)
     setFase(0)
+    mostrarDocumento()
     PASSOS.forEach((_, i) => {
       timers.current.push(window.setTimeout(() => setFase(i + 1), 550 * (i + 1)))
     })
@@ -47,13 +91,13 @@ export default function SlideSimulator(_: SlideProps) {
       window.setTimeout(() => {
         const total = totalVenda(sel)
         const r: Nota = { n: 4521 + historico.length * 7, v: sel, total, data: new Date() }
-        setAtual(r)
-        setHistorico((h) => [r, ...h])
-        // Em tela estreita o DANFE fica abaixo do painel: leva a pessoa até ele
-        if (window.matchMedia('(max-width: 1023px)').matches) {
-          const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          impressora.current?.scrollIntoView({ block: 'start', behavior: reduzido ? 'auto' : 'smooth' })
-        }
+        transformar(() => {
+          setAtual(r)
+          setHistorico((h) => [r, ...h])
+          setEmVoo(semMovimento() ? null : r.n)
+        })
+        // Os passos conferidos crescem acima do documento; reposiciona depois da transformação
+        timers.current.push(window.setTimeout(mostrarDocumento, 850))
       }, 550 * PASSOS.length + 150),
     )
   }
@@ -61,6 +105,7 @@ export default function SlideSimulator(_: SlideProps) {
   const limpar = () => {
     timers.current.forEach(clearTimeout)
     setHistorico([])
+    setEmVoo(null)
     setAtual(null)
     setFase(-1)
   }
@@ -70,8 +115,8 @@ export default function SlideSimulator(_: SlideProps) {
 
   // Totais por órgão (base da fatura do período)
   const porSecretaria = VENDAS.map((v) => {
-    const itens = historico.filter((h) => h.v.id === v.id)
-    return { v, qtd: itens.length, total: itens.reduce((s, h) => s + h.total, 0) }
+    const itens = historico.filter((h) => h.v.id === v.id && h.n !== emVoo)
+    return { v, itens, qtd: itens.length, total: itens.reduce((s, h) => s + h.total, 0) }
   })
 
   return (
@@ -101,6 +146,7 @@ export default function SlideSimulator(_: SlideProps) {
                     setSel(v)
                     if (!processando) {
                       setFase(-1)
+                      setEmVoo(null)
                       setAtual(null)
                     }
                   }}
@@ -202,32 +248,15 @@ export default function SlideSimulator(_: SlideProps) {
             </span>
             <span className={`h-2 w-2 rounded-full ${processando ? 'animate-pulse bg-amber-400' : atual ? 'bg-ok' : 'bg-slate-600'}`} />
           </div>
-          <div className="relative mx-4 -mt-1 min-h-[420px] overflow-hidden">
-            <AnimatePresence mode="wait">
-              {atual ? (
-                <motion.div
-                  key={atual.n}
-                  initial={{ y: '-100%' }}
-                  animate={{ y: 0 }}
-                  exit={{ opacity: 0, y: 30 }}
-                  transition={{ duration: 1.1, ease: [0.3, 0.8, 0.3, 1] }}
-                >
-                  <Recibo r={atual} />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="vazio"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="flex h-[400px] flex-col items-center justify-center rounded-b-xl border border-dashed border-slate-800 text-center text-sm text-slate-400"
-                >
-                  <Printer className="mb-2 h-6 w-6" />
-                  A NF-e simulada aparece aqui após o registro.
-                  <span className="mt-1 block text-xs">Escolha uma venda e toque em “Registrar venda”.</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <div className="relative mx-4 -mt-1 min-h-[420px] pb-2">
+            {/* Um só documento na tela: a ordem se transforma na NF-e */}
+            {atual ? (
+              <div key={atual.n} className={`documento ${temTransicao() ? '' : 'surge'}`}>
+                <Recibo r={atual} />
+              </div>
+            ) : (
+              <Ordem v={sel} n={4521 + historico.length * 7} fase={fase} />
+            )}
           </div>
         </motion.div>
       </div>
@@ -236,7 +265,7 @@ export default function SlideSimulator(_: SlideProps) {
       <motion.div variants={rise} className="glass mt-5 p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-white">
-            NF-es do período por órgão · {PREFEITURA.nome}{' '}
+            Fatura do período por órgão · {PREFEITURA.nome}{' '}
             <span className="num font-mono text-xs font-normal text-slate-400">({PREFEITURA.cnpj})</span>
           </p>
           {historico.length > 0 && (
@@ -246,15 +275,39 @@ export default function SlideSimulator(_: SlideProps) {
           )}
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          {porSecretaria.map(({ v, qtd, total }) => (
-            <div key={v.id} className="rounded-xl border border-slate-800 bg-ink/50 p-3">
+          {porSecretaria.map(({ v, itens, qtd, total }) => (
+            <div
+              key={v.id}
+              ref={(el) => {
+                faturas.current[v.id] = el
+              }}
+              className={`rounded-xl border bg-ink/50 p-3 transition-colors duration-500 ${
+                atual?.v.id === v.id && emVoo === null ? 'border-emerald-500/50' : 'border-slate-800'
+              }`}
+            >
               <p className="break-words text-xs text-slate-400">{v.secretaria}</p>
-              <div className="mt-1 flex items-baseline justify-between">
-                <motion.span key={total} initial={{ scale: 1.15, color: '#10B981' }} animate={{ scale: 1, color: '#fff' }} className="num text-lg font-bold">
+              <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+                <motion.span key={total} initial={{ scale: 1.15, color: '#10B981' }} animate={{ scale: 1, color: '#fff' }} className="num origin-left text-lg font-bold">
                   {brl(total)}
                 </motion.span>
                 <span className="num text-xs text-slate-400">{qtd} NF-e{qtd === 1 ? '' : 's'}</span>
               </div>
+              {qtd > 0 && (
+                <ul className="mt-2 space-y-1 border-t border-dashed border-slate-700 pt-2">
+                  {itens.slice(0, 3).map((h) => (
+                    <motion.li
+                      key={h.n}
+                      initial={{ opacity: 0, y: -8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="num flex flex-wrap justify-between gap-x-2 font-mono text-xs text-slate-300"
+                    >
+                      <span>NF-e {h.n}</span>
+                      <span>{brl(h.total)}</span>
+                    </motion.li>
+                  ))}
+                  {qtd > 3 && <li className="text-xs text-slate-400">e mais {qtd - 3}</li>}
+                </ul>
+              )}
             </div>
           ))}
         </div>
@@ -263,6 +316,48 @@ export default function SlideSimulator(_: SlideProps) {
         </p>
       </motion.div>
     </motion.div>
+  )
+}
+
+/** A ordem de fornecimento antes de virar nota: cada conferência do PDV marca um campo. */
+function Ordem({ v, n, fase }: { v: Venda; n: number; fase: number }) {
+  const campos: { k: string; v: string; passo: number }[] = [
+    { k: 'Centro de custo autorizado', v: v.centroCusto, passo: 1 },
+    { k: 'Órgão', v: v.secretaria, passo: 2 },
+    { k: 'Itens', v: v.itens.map((i) => `${i.nome} · ${qtdFmt(i)}`).join(', '), passo: 3 },
+    { k: 'Quem retira', v: v.recebedor, passo: 3 },
+  ]
+  return (
+    <div className="documento relative min-h-[400px] rounded-b-xl border border-amber-500/30 bg-[#17150f] p-5">
+      <p className="num font-mono text-sm font-bold text-amber-200">Ordem de fornecimento {ordemDe(n)}</p>
+      <p className="mt-1 text-xs text-slate-300">{PREFEITURA.nome}</p>
+      <dl className="mt-4">
+        {campos.map((c) => {
+          const ok = fase >= c.passo
+          return (
+            <div key={c.k} className="flex items-start gap-3 border-t border-dashed border-amber-500/20 py-3">
+              <span
+                className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,transform] duration-300 ${
+                  ok ? 'scale-110 border-emerald-400 bg-emerald-500 text-ink' : 'border-slate-600'
+                }`}
+              >
+                {ok && <Check className="h-3 w-3" strokeWidth={3} />}
+              </span>
+              <div className="min-w-0">
+                <dt className="text-xs text-slate-400">{c.k}</dt>
+                <dd className="break-words text-sm text-slate-100">
+                  {c.v}
+                  {ok && <span className="sr-only"> (conferido)</span>}
+                </dd>
+              </div>
+            </div>
+          )
+        })}
+      </dl>
+      <p className="mt-2 text-xs text-slate-400">
+        {fase < 0 ? 'Toque ou clique em “Registrar venda”: esta ordem vira a NF-e.' : 'Conferindo a ordem…'}
+      </p>
+    </div>
   )
 }
 
@@ -306,7 +401,7 @@ function Recibo({ r }: { r: Nota }) {
           <Row a={`${qtdFmt(i)} x ${brl(i.preco)}`} b={brl(i.qtd * i.preco)} />
         </div>
       ))}
-      <div className="mt-1 flex justify-between text-[13px] font-bold">
+      <div data-total className="mt-1 flex justify-between text-[13px] font-bold">
         <span>TOTAL</span>
         <span>{brl(r.total)}</span>
       </div>

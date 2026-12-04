@@ -58,6 +58,43 @@
 .presenting { cursor: default; }
 .presenting.idle, .presenting.idle * { cursor: none !important; }
 
+/* ---------- Documento que se transforma (simulador) ---------- */
+.documento { view-transition-name: documento; }
+.documento.surge { animation: surge 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes surge { from { opacity: 0.3; transform: translateY(-12px); } }
+/* Só o documento se mexe; o resto da página troca sem esmaecer. */
+.transformando::view-transition-old(root), .transformando::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.transformando::view-transition-old(root) { display: none; }
+::view-transition-group(documento) { animation-duration: 0.8s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+::view-transition-old(documento), ::view-transition-new(documento) { height: 100%; width: 100%; object-fit: cover; object-position: top; }
+::view-transition-old(documento) { animation-duration: 0.3s; }
+::view-transition-new(documento) { animation-duration: 0.55s; }
+/* Cabeçalho e menu continuam por cima do documento durante a transformação */
+.transformando header { view-transition-name: topo; }
+.transformando nav { view-transition-name: menu; }
+.transformando::view-transition-old(topo), .transformando::view-transition-old(menu) { display: none; }
+.transformando::view-transition-new(topo), .transformando::view-transition-new(menu) { animation: none; }
+/* Spring real onde o navegador entende linear() */
+@supports (animation-timing-function: linear(0, 1)) {
+  ::view-transition-group(documento) {
+    animation-timing-function: linear(0, 0.12, 0.38, 0.66, 0.88, 1.02, 1.08, 1.08, 1.05, 1.02, 1, 0.99, 0.99, 1);
+  }
+}
+.etiqueta-voo {
+  position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; white-space: nowrap;
+  border-radius: 0.5rem; background: #FBFAF6; color: #0f172a; padding: 0.375rem 0.75rem;
+  font: 700 0.75rem ui-monospace, monospace; box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.7);
+}
+@media (prefers-reduced-motion: reduce) { .documento.surge { animation: none; } }
+
+/* Ficha do ERP: decide o layout pela largura do próprio cartão, não da tela.
+   Estreito: rótulo em cima do valor. Largo: rótulo à esquerda, valor à direita. */
+.ficha { container-type: inline-size; }
+@container (min-width: 26rem) {
+  .campo { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; }
+  .campo dd { text-align: right; }
+}
+
 /* ---------- Modo Consultor ---------- */
 /* Telas menores: folha inferior acima da navegação; a etapa termina onde a folha começa. */
 .folha-consultor { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
