@@ -20,4 +20,4 @@ npm run build    # gera /dist (estático, pode ser hospedado em qualquer servido
 - **Ver resumo do plano → Imprimir:** usa `@media print` (só o resumo é impresso).
 
 ## Personalizar
-Dados da consultoria, posto, prefeitura, veículos e itens do checklist: `src/data/content.ts`.
+Dados da consultoria, posto, prefeitura, vendas de exemplo e itens do checklist: `src/data/content.ts`.

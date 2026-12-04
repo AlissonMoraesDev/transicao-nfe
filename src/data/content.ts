@@ -24,61 +24,67 @@ export const PREFEITURA = {
   email: 'nfe.compras@valeverde.al.gov.br',
 }
 
-export type Veiculo = {
-  id: string
+export type Item = { nome: string; qtd: number; un: 'L' | 'un'; preco: number; cfop: string }
+
+export type Venda = {
+  id: 'comb' | 'ofi' | 'loja'
   rotulo: string
-  placa: string
+  resumo: string
   secretaria: string
   centroCusto: string
-  motorista: string
-  produto: string
-  litros: number
-  preco: number
-  km: number
+  recebedor: string
+  /** Dados do caso que vão na nota além da ordem e do empenho */
+  detalhes: [string, string][]
+  itens: Item[]
   cor: 'rose' | 'amber' | 'sky'
 }
 
-export const VEICULOS: Veiculo[] = [
+// CFOPs de exemplo: o código correto depende do produto e da tributação (confirmar com o contador).
+export const VENDAS: Venda[] = [
   {
-    id: 'amb',
-    rotulo: 'Ambulância',
-    placa: 'ABC-1234',
+    id: 'comb',
+    rotulo: 'Combustível',
+    resumo: 'Diesel S10',
+    secretaria: 'Secretaria de Obras e Infraestrutura',
+    centroCusto: 'CC 05.02 · Obras',
+    recebedor: 'Antônio Marcos Souza',
+    detalhes: [
+      ['Veículo', 'Caminhão · DEF-4567'],
+      ['Hodômetro', '231.078 km'],
+    ],
+    itens: [{ nome: 'Diesel S10', qtd: 176.4, un: 'L', preco: 6.09, cfop: '5.656' }],
+    cor: 'sky',
+  },
+  {
+    id: 'ofi',
+    rotulo: 'Óleo e filtro',
+    resumo: 'Para ambulância',
     secretaria: 'Secretaria Municipal de Saúde',
     centroCusto: 'CC 02.01 · Saúde',
-    motorista: 'José Carlos Ferreira',
-    produto: 'Gasolina Comum',
-    litros: 42.5,
-    preco: 6.29,
-    km: 84_215,
+    recebedor: 'José Carlos Ferreira',
+    detalhes: [['Veículo', 'Ambulância · ABC-1234']],
+    itens: [
+      { nome: 'Óleo lubrificante 15W40', qtd: 6, un: 'L', preco: 38.9, cfop: '5.656' },
+      { nome: 'Filtro de óleo', qtd: 1, un: 'un', preco: 52, cfop: '5.405' },
+    ],
     cor: 'rose',
   },
   {
-    id: 'oni',
-    rotulo: 'Ônibus Escolar',
-    placa: 'XYZ-9876',
+    id: 'loja',
+    rotulo: 'Água mineral',
+    resumo: 'Venda da loja',
     secretaria: 'Secretaria Municipal de Educação',
     centroCusto: 'CC 03.04 · Educação',
-    motorista: 'Maria das Graças Lima',
-    produto: 'Diesel S10',
-    litros: 118.0,
-    preco: 6.09,
-    km: 152_904,
+    recebedor: 'Maria das Graças Lima',
+    detalhes: [['Entrega', 'Retirada na loja']],
+    itens: [{ nome: 'Galão de água 20 L', qtd: 15, un: 'un', preco: 14, cfop: '5.405' }],
     cor: 'amber',
   },
-  {
-    id: 'cam',
-    rotulo: 'Caminhão Obras',
-    placa: 'DEF-4567',
-    secretaria: 'Secretaria de Obras e Infraestrutura',
-    centroCusto: 'CC 05.02 · Obras',
-    motorista: 'Antônio Marcos Souza',
-    produto: 'Diesel S10',
-    litros: 176.4,
-    preco: 6.09,
-    km: 231_078,
-    cor: 'sky',
-  },
 ]
+
+export const totalVenda = (v: Venda) => Math.round(v.itens.reduce((s, i) => s + i.qtd * i.preco, 0) * 100) / 100
+
+export const qtdFmt = (i: Item) => (i.un === 'L' ? litrosFmt(i.qtd) : `${i.qtd} un`)
 
 export type ChecklistItem = {
   id: string
@@ -92,7 +98,7 @@ export const CHECKLIST: ChecklistItem[] = [
     id: 'aviso-orgaos',
     titulo: 'Aviso formal a cada órgão',
     descricao:
-      'Informar prefeitura, secretarias e clientes PJ, por ofício e e-mail, que cada abastecimento passa a sair em NF-e modelo 55 e que o faturamento será separado por órgão.',
+      'Informar prefeitura, secretarias e clientes PJ, por ofício e e-mail, que cada venda, de combustível ou de mercadoria, passa a sair em NF-e modelo 55 e que o faturamento será separado por órgão.',
     responsavel: 'Diretoria / Comercial',
   },
   {
@@ -104,16 +110,16 @@ export const CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'ordens',
-    titulo: 'Ordens de abastecimento definidas',
+    titulo: 'Ordens de fornecimento definidas',
     descricao:
-      'Combinar com cada órgão quem autoriza, quais veículos e motoristas, combustível, limite por período e número do empenho.',
-    responsavel: 'Gestor de frota do órgão',
+      'Combinar com cada órgão quem autoriza e quem retira, quais produtos, limite por período, número do empenho e, no combustível, placas e motoristas.',
+    responsavel: 'Gestor de compras e frota do órgão',
   },
   {
     id: 'pdv',
     titulo: 'PDV emitindo NF-e no ato',
     descricao:
-      'Configurar o PDV para emitir NF-e modelo 55 nas vendas a órgãos, exigir ordem válida e placa autorizada, e não gerar NF-e que referencie NFC-e.',
+      'Configurar o PDV para emitir NF-e modelo 55 nas vendas a órgãos, exigir ordem válida e pessoa (ou placa) autorizada, e não gerar NF-e que referencie NFC-e.',
     responsavel: 'TI / Fornecedor do sistema',
   },
   {
@@ -128,8 +134,8 @@ export const CHECKLIST: ChecklistItem[] = [
 export const ORIENTACOES = [
   'A partir de 14/12/2026, é vedada a NF-e de saída que referencie NFC-e, salvo NF-e complementar (Ajuste SINIEF 32/2025, prazo do Ajuste SINIEF 29/2026).',
   'A NFC-e com CNPJ continua permitida para consumidor final (o Ajuste SINIEF 11/2025 foi revogado), mas não pode ser convertida em NF-e depois.',
-  'Para faturar um órgão, emita a NF-e (modelo 55) no ato de cada abastecimento, no CNPJ do órgão, com CFOP de venda (ex.: 5.656 para combustíveis).',
-  'Registre nos Dados Adicionais o número da ordem de abastecimento, placa, hodômetro e empenho.',
+  'Para faturar um órgão, emita a NF-e (modelo 55) no ato de cada venda, no CNPJ do órgão, com o CFOP de venda de cada item (ex.: 5.656 para combustível).',
+  'Registre nos Dados Adicionais a ordem de fornecimento, o empenho e quem retirou; no combustível, também placa e hodômetro.',
   'No fechamento do período, emita uma fatura de cobrança por órgão relacionando as chaves de acesso das NF-es. A fatura não substitui nem referencia documento fiscal anterior.',
 ]
 

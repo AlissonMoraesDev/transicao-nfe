@@ -7,14 +7,14 @@ import type { SlideProps } from './registry'
 const PILARES = [
   {
     icon: ClipboardCheck,
-    titulo: 'Ordem de abastecimento',
-    texto: 'O órgão autoriza antes: veículo, motorista, combustível, limite e empenho.',
+    titulo: 'Ordem de fornecimento',
+    texto: 'O órgão autoriza antes: o que comprar, quanto, quem retira e qual empenho.',
     tone: 'from-amber-500/20 text-amber-300 ring-amber-500/30',
   },
   {
     icon: FileCheck2,
     titulo: 'NF-e 55 no ato',
-    texto: 'Cada abastecimento sai em NF-e modelo 55 no CNPJ do órgão, sem cupom para converter depois.',
+    texto: 'Cada venda sai em NF-e modelo 55 no CNPJ do órgão, sem cupom para converter depois.',
     tone: 'from-emerald-500/20 text-emerald-300 ring-emerald-500/30',
   },
   {
@@ -55,12 +55,12 @@ export default function SlideHero({ next, onPresent, presenting }: SlideProps) {
       >
         Faturamento por órgão:{' '}
         <span className="text-emerald-400">
-          como organizar os abastecimentos e emitir a <span className="whitespace-nowrap">NF-e</span> dentro da lei.
+          como organizar as vendas e emitir a <span className="whitespace-nowrap">NF-e</span> dentro da lei.
         </span>
       </motion.h1>
 
       <motion.p variants={rise} className="mt-6 max-w-3xl text-lg leading-relaxed text-slate-300 sm:text-xl">
-        A partir de 14/12/2026, NF-e de saída não pode referenciar NFC-e (salvo a complementar). Veja como emitir na hora e cobrar cada órgão.
+        A partir de 14/12/2026, NF-e de saída não pode referenciar NFC-e (salvo a complementar). Veja como a operação era feita e como passa a ser.
       </motion.p>
 
       <motion.div variants={rise} className="mt-7 flex flex-wrap items-center gap-3">

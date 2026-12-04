@@ -17,15 +17,38 @@ import type { SlideProps } from './registry'
 
 type Modo = 'antes' | 'depois'
 
+const OPERACAO: Record<Modo, { titulo: string; passos: [string, string][]; conta: string }> = {
+  antes: {
+    titulo: 'Como a operação era feita',
+    passos: [
+      ['A venda', 'O servidor autorizado abastece ou retira a mercadoria a prazo. O caixa emite uma NFC-e no CNPJ do órgão a cada venda.'],
+      ['Durante o mês', 'Os cupons se acumulam. No fechamento, o financeiro separa por órgão e confere com as autorizações.'],
+      ['A nota de fechamento', 'Emite-se uma NF-e com CFOP 5.929 citando a chave de cada NFC-e. A mercadoria já saiu nos cupons.'],
+      ['A cobrança', 'Essa NF-e segue ao órgão, que atesta e paga com base nela.'],
+    ],
+    conta: 'Exemplo ilustrativo de um mês: 37 vendas geravam 37 NFC-e e mais 1 NF-e que as referenciava.',
+  },
+  depois: {
+    titulo: 'Como a operação passa a ser feita',
+    passos: [
+      ['A autorização', 'O órgão emite a ordem de fornecimento: itens, limite, empenho e quem retira.'],
+      ['A venda', 'O caixa confere a ordem e emite a NF-e modelo 55 no ato, no CNPJ do órgão. Não há cupom para converter.'],
+      ['Durante o mês', 'Ordens e NF-es são conciliadas com frequência, sem deixar divergência para o fechamento.'],
+      ['A cobrança', 'Uma fatura por órgão relaciona as chaves das NF-es. Ela cobra, mas não é uma nova nota.'],
+    ],
+    conta: 'O mesmo mês: 37 vendas geram 37 NF-es e 1 fatura de cobrança, sem documento fiscal referenciando outro.',
+  },
+}
+
 const ETAPAS: Record<Modo, { icon: typeof Receipt; titulo: string; desc: string; tag: string }[]> = {
   antes: [
-    { icon: Receipt, titulo: 'Cupons NFC-e no CNPJ', desc: 'Cada abastecimento emite uma NFC-e (mod. 65) com o CNPJ do cliente.', tag: 'Mod. 65' },
-    { icon: CalendarRange, titulo: 'Acúmulo no fim do mês', desc: 'O financeiro junta dezenas de cupons por cliente para conferir.', tag: '30 dias' },
+    { icon: Receipt, titulo: 'Cupons NFC-e no CNPJ', desc: 'Cada venda a prazo, na pista ou na loja, sai em uma NFC-e (mod. 65) com o CNPJ do cliente.', tag: 'Mod. 65' },
+    { icon: CalendarRange, titulo: 'Acúmulo no fim do mês', desc: 'O financeiro junta dezenas de cupons por cliente para conferir com as autorizações.', tag: '30 dias' },
     { icon: FileText, titulo: 'NF-e CFOP 5.929', desc: 'Emite NF-e referenciando as NFC-e já emitidas para o mesmo CNPJ.', tag: 'CFOP 5.929' },
   ],
   depois: [
-    { icon: ClipboardList, titulo: 'Ordem de abastecimento', desc: 'O órgão autoriza veículo, motorista, combustível e limite antes de abastecer.', tag: 'Controle' },
-    { icon: FileText, titulo: 'NF-e modelo 55 no ato', desc: 'Cada abastecimento gera sua NF-e no CNPJ do órgão, com ordem e placa informadas.', tag: 'Mod. 55' },
+    { icon: ClipboardList, titulo: 'Ordem de fornecimento', desc: 'O órgão autoriza itens, quantidade, limite e quem retira antes da venda.', tag: 'Controle' },
+    { icon: FileText, titulo: 'NF-e modelo 55 no ato', desc: 'Cada venda gera sua NF-e no CNPJ do órgão, com ordem e empenho informados.', tag: 'Mod. 55' },
     { icon: Users, titulo: 'Fatura por órgão', desc: 'No fechamento, a cobrança reúne as NF-es de cada órgão para conferência e pagamento.', tag: 'Cobrança' },
   ],
 }
@@ -149,11 +172,30 @@ export default function SlideComparison(_: SlideProps) {
               transition={{ delay: 0.9 }}
               className="relative mx-auto mt-6 flex w-fit items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-300 sm:text-sm"
             >
-              <CheckCircle2 className="h-4 w-4" /> Um documento fiscal por abastecimento, no CNPJ do órgão
+              <CheckCircle2 className="h-4 w-4" /> Um documento fiscal por venda, no CNPJ do órgão
             </motion.div>
           )}
         </AnimatePresence>
       </motion.div>
+
+      {/* A operação explicada passo a passo */}
+      <motion.section variants={rise} className="mt-8" aria-labelledby="operacao-titulo">
+        <h3 id="operacao-titulo" className="text-xl font-bold">
+          {OPERACAO[modo].titulo}
+        </h3>
+        <ol className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
+          {OPERACAO[modo].passos.map(([nome, texto], i) => (
+            <li key={nome} className={`border-t py-4 ${antes ? 'border-red-500/30' : 'border-emerald-500/30'}`}>
+              <p className="text-sm font-bold text-white">
+                <span className={`num mr-2 ${antes ? 'text-red-300' : 'text-emerald-300'}`}>{i + 1}.</span>
+                {nome}
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{texto}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="text-sm text-slate-400">{OPERACAO[modo].conta}</p>
+      </motion.section>
 
       {/* Alerta jurídico/fiscal */}
       <motion.div
@@ -166,7 +208,7 @@ export default function SlideComparison(_: SlideProps) {
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="text-lg font-bold text-amber-100">
-              “E se eu emitir a NFC-e no CPF do motorista e depois a NF-e no CNPJ da prefeitura?”
+              “E se eu emitir a NFC-e no CPF do servidor e depois a NF-e no CNPJ da prefeitura?”
             </h3>
             <p className="mt-1 text-sm text-amber-200/80">Não faça isso. A NFC-e com CNPJ continua permitida, mas não pode virar NF-e depois. Usar o CPF para contornar a regra cria três problemas.</p>
             <button
@@ -187,7 +229,7 @@ export default function SlideComparison(_: SlideProps) {
               {[
                 {
                   icon: Receipt,
-                  t: 'Duas saídas para um só abastecimento',
+                  t: 'Duas saídas para uma só venda',
                   d: 'A mesma mercadoria sai em dois documentos fiscais (NFC-e + NF-e): estoque e escrituração em duplicidade e risco de tributo recolhido duas vezes.',
                 },
                 {

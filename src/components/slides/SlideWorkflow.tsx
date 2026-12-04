@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Ban, CheckCircle2, ClipboardCheck, FileCheck2, Fuel, UserRound } from 'lucide-react'
+import { ArrowRight, Ban, CheckCircle2, ClipboardCheck, FileCheck2, ShoppingCart, UserRound } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { SlideHeader, rise, stagger } from '../ui'
 import { PREFEITURA } from '../../data/content'
@@ -10,22 +10,22 @@ const PASSOS = [
     icon: ClipboardCheck,
     titulo: 'Autorização',
     local: 'No órgão',
-    equipe: 'Gestor de frota do órgão',
+    equipe: 'Gestor de compras ou frota do órgão',
     acoes: [
-      'Emitir a ordem de abastecimento numerada: órgão, placa, motorista e combustível.',
-      'Definir o limite de litros ou valor e vincular o empenho.',
-      'Enviar a ordem ao posto por meio digital, antes do abastecimento.',
+      'Emitir a ordem de fornecimento numerada: órgão, itens e quem está autorizado a retirar.',
+      'Definir o limite de quantidade ou valor e vincular o empenho.',
+      'Enviar a ordem ao vendedor por meio digital, antes da venda.',
     ],
   },
   {
-    icon: Fuel,
-    titulo: 'Abastecimento',
-    local: 'Pista / Caixa',
-    equipe: 'Frentista / operador de caixa',
+    icon: ShoppingCart,
+    titulo: 'Venda',
+    local: 'Pista, loja ou caixa',
+    equipe: 'Vendedor, frentista ou operador de caixa',
     acoes: [
-      'Conferir ordem válida, placa e motorista autorizados.',
-      'Emitir a NF-e (modelo 55) no ato, no CNPJ do órgão, com CFOP de venda.',
-      'Informar ordem, placa, hodômetro e empenho nos Dados Adicionais e enviar o XML.',
+      'Conferir ordem válida, itens, saldo e quem está retirando (no combustível, a placa).',
+      'Emitir a NF-e (modelo 55) no ato, no CNPJ do órgão, com o CFOP de venda de cada item.',
+      'Informar ordem, empenho e quem retirou nos Dados Adicionais e enviar o XML.',
     ],
   },
   {
@@ -158,15 +158,15 @@ function VisualOrdem() {
   return (
     <div className="space-y-3">
       <div className="rounded-xl border border-slate-800 bg-ink/60 p-4">
-        <p className="text-xs text-slate-400">Ordem de abastecimento OA-04521</p>
+        <p className="text-xs text-slate-400">Ordem de fornecimento OF-04521</p>
         <p className="mt-1 font-semibold text-white">Secretaria Municipal de Educação</p>
-        <p className="num font-mono text-xs text-slate-400">Placa XYZ-9876 · Diesel S10 · até 120 L</p>
+        <p className="num font-mono text-xs text-slate-400">Galão de água 20 L · até 20 un · retira: Maria das Graças</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-red-500/30 bg-red-500/[0.06] p-4">
           <Ban className="h-5 w-5 text-red-400" />
           <p className="mt-2 text-sm font-semibold text-red-200">Sem ordem válida</p>
-          <p className="text-xs text-red-300/80">Não abastece na conta do órgão</p>
+          <p className="text-xs text-red-300/80">Não vende na conta do órgão</p>
         </div>
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
           <CheckCircle2 className="h-5 w-5 text-emerald-400" />
@@ -184,14 +184,14 @@ function VisualNfe() {
       <p className="mb-3 inline-block rounded-md bg-blue-500/15 px-2 py-0.5 font-sans font-bold text-blue-300">
         NF-e · Modelo 55 · exemplo ilustrativo
       </p>
-      <p>CFOP 5.656</p>
+      <p>CFOP 5.405 (exemplo)</p>
       <p>Dest.: {PREFEITURA.nome}</p>
       <p>CNPJ {PREFEITURA.cnpj} · indIEDest 9 · Consumidor final</p>
-      <p className="mt-1">Diesel S10 ........ 118,00 L</p>
+      <p className="mt-1">Galão de água 20 L ........ 15 un</p>
       <div className="mt-3 rounded-lg border border-slate-700 bg-slate-900/70 p-3">
         <p className="font-sans font-semibold uppercase tracking-wide text-slate-400">Dados adicionais (infCpl)</p>
         <p className="mt-1">
-          Ordem OA-04521 · Sec. Educação · Placa XYZ-9876 · Hodômetro 152.904 km · Empenho nº 2026NE000874.
+          Ordem OF-04521 · Sec. Educação · Retirado por Maria das Graças Lima · Empenho nº 2026NE000874.
         </p>
       </div>
     </div>

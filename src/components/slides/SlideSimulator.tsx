@@ -1,30 +1,30 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Ambulance, Building2, Bus, Check, Fuel, ClipboardCheck, FileCheck2, Loader2, Printer, RotateCcw, ScanLine, Truck } from 'lucide-react'
+import { Building2, Check, ClipboardCheck, Droplets, FileCheck2, Fuel, Loader2, Printer, RotateCcw, ScanLine, ShoppingCart, Wrench } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { SlideHeader, rise, stagger } from '../ui'
-import { POSTO, PREFEITURA, VEICULOS, brl, litrosFmt, type Veiculo } from '../../data/content'
+import { POSTO, PREFEITURA, VENDAS, brl, qtdFmt, totalVenda, type Venda } from '../../data/content'
 import type { SlideProps } from './registry'
 
-const ICONES = { amb: Ambulance, oni: Bus, cam: Truck } as const
+const ICONES = { comb: Fuel, ofi: Wrench, loja: Droplets } as const
 const COR = {
   rose: 'text-rose-300 bg-rose-500/15 ring-rose-500/40',
   amber: 'text-amber-300 bg-amber-500/15 ring-amber-500/40',
   sky: 'text-sky-300 bg-sky-500/15 ring-sky-500/40',
 }
 
-type Nota = { n: number; v: Veiculo; total: number; data: Date }
+type Nota = { n: number; v: Venda; total: number; data: Date }
 
 const PASSOS = [
-  { icon: ClipboardCheck, label: 'Ordem de abastecimento localizada' },
+  { icon: ClipboardCheck, label: 'Ordem de fornecimento localizada' },
   { icon: Building2, label: 'Órgão identificado pelo CNPJ' },
-  { icon: ScanLine, label: 'Placa, motorista e limite conferidos' },
+  { icon: ScanLine, label: 'Itens, quem retira e limite conferidos' },
   { icon: FileCheck2, label: 'NF-e modelo 55 emitida no ato' },
 ]
 
-const ordemDe = (n: number) => `OA-${String(n).padStart(5, '0')}`
+const ordemDe = (n: number) => `OF-${String(n).padStart(5, '0')}`
 
 export default function SlideSimulator(_: SlideProps) {
-  const [sel, setSel] = useState<Veiculo>(VEICULOS[0])
+  const [sel, setSel] = useState<Venda>(VENDAS[0])
   const [fase, setFase] = useState(-1) // -1 parado · 0..3 processando · 4 impresso
   const [historico, setHistorico] = useState<Nota[]>([])
   const [atual, setAtual] = useState<Nota | null>(null)
@@ -44,7 +44,7 @@ export default function SlideSimulator(_: SlideProps) {
     })
     timers.current.push(
       window.setTimeout(() => {
-        const total = Math.round(sel.litros * sel.preco * 100) / 100
+        const total = totalVenda(sel)
         const r: Nota = { n: 4521 + historico.length * 7, v: sel, total, data: new Date() }
         setAtual(r)
         setHistorico((h) => [r, ...h])
@@ -60,10 +60,10 @@ export default function SlideSimulator(_: SlideProps) {
   }
 
   const valorDoPasso = (i: number) =>
-    [`Autorizada · ${sel.centroCusto}`, `${PREFEITURA.nome} · ${PREFEITURA.cnpj}`, `${sel.placa} · ${sel.motorista}`, 'CFOP 5.656 · simulação'][i]
+    [`Autorizada · ${sel.centroCusto}`, `${PREFEITURA.nome} · ${PREFEITURA.cnpj}`, `${sel.rotulo} · ${sel.recebedor}`, `CFOP ${[...new Set(sel.itens.map((i) => i.cfop))].join(' e ')} · simulação`][i]
 
   // Totais por órgão (base da fatura do período)
-  const porSecretaria = VEICULOS.map((v) => {
+  const porSecretaria = VENDAS.map((v) => {
     const itens = historico.filter((h) => h.v.id === v.id)
     return { v, qtd: itens.length, total: itens.reduce((s, h) => s + h.total, 0) }
   })
@@ -71,22 +71,22 @@ export default function SlideSimulator(_: SlideProps) {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show">
       <SlideHeader
-        titulo={<>Cada órgão com sua ordem, sua NF-e e sua fatura</>}
-        sub="Escolha o veículo e registre o abastecimento. Veja o sistema conferir a ordem, emitir a NF-e e somar na conta do órgão."
+        titulo={<>Cada venda com sua ordem, sua NF-e e sua fatura</>}
+        sub="Escolha uma venda a prazo (combustível, oficina ou loja) e registre. Veja o sistema conferir a ordem, emitir a NF-e e somar na conta do órgão."
       />
 
       <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr]">
         {/* Painel PDV */}
         <motion.div variants={rise} className="glass p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
-            <p className="text-sm font-semibold text-slate-300">PDV · Bomba 04</p>
+            <p className="text-sm font-semibold text-slate-300">PDV · Caixa 01</p>
             <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-300">Venda a prazo / convênio</span>
           </div>
 
-          <p className="mb-2 text-sm font-medium text-slate-300">1. Selecione o veículo</p>
+          <p className="mb-2 text-sm font-medium text-slate-300">1. Selecione a venda</p>
           <div className="grid gap-2 min-[360px]:grid-cols-3">
-            {VEICULOS.map((v) => {
-              const Icon = ICONES[v.id as keyof typeof ICONES]
+            {VENDAS.map((v) => {
+              const Icon = ICONES[v.id]
               const on = sel.id === v.id
               return (
                 <button
@@ -108,24 +108,32 @@ export default function SlideSimulator(_: SlideProps) {
                     <Icon className="h-5 w-5" />
                   </span>
                   <p className="max-w-full text-xs font-semibold leading-tight text-white [overflow-wrap:anywhere] min-[360px]:text-sm">{v.rotulo}</p>
-                  <p className="num whitespace-nowrap font-mono text-xs text-slate-400">
-                    <span className="sr-only sm:not-sr-only">Placa </span>
-                    {v.placa}
-                  </p>
+                  <p className="max-w-full text-xs leading-snug text-slate-400">{v.resumo}</p>
                 </button>
               )
             })}
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-ink/60 p-3 text-xs">
-            <Info k="Produto" v={sel.produto} />
-            <Info k="Quantidade" v={litrosFmt(sel.litros)} />
-            <Info k="Total" v={brl(sel.litros * sel.preco)} strong />
+          <div className="mt-4 rounded-xl border border-slate-800 bg-ink/60 p-3 text-xs">
+            <ul className="space-y-1.5">
+              {sel.itens.map((i) => (
+                <li key={i.nome} className="flex justify-between gap-3">
+                  <span className="text-slate-200">
+                    {i.nome} <span className="num text-slate-400">· {qtdFmt(i)}</span>
+                  </span>
+                  <span className="num text-slate-200">{brl(i.qtd * i.preco)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 flex justify-between border-t border-slate-800 pt-2 font-bold text-white">
+              <span>Total</span>
+              <span className="num">{brl(totalVenda(sel))}</span>
+            </p>
           </div>
 
           <button onClick={registrar} aria-disabled={processando} className="btn-primary mt-4 w-full !py-3 text-base aria-disabled:cursor-wait aria-disabled:opacity-60">
-            {processando ? <Loader2 className="h-5 w-5 animate-spin" /> : <Fuel className="h-5 w-5" />}
-            {processando ? 'Conferindo e emitindo…' : '2. Registrar abastecimento'}
+            {processando ? <Loader2 className="h-5 w-5 animate-spin" /> : <ShoppingCart className="h-5 w-5" />}
+            {processando ? 'Conferindo e emitindo…' : '2. Registrar venda'}
           </button>
 
           <p role="status" className="sr-only">
@@ -210,7 +218,7 @@ export default function SlideSimulator(_: SlideProps) {
                 >
                   <Printer className="mb-2 h-6 w-6" />
                   A NF-e simulada aparece aqui após o registro.
-                  <span className="mt-1 block text-xs">Escolha um veículo e toque em “Registrar abastecimento”.</span>
+                  <span className="mt-1 block text-xs">Escolha uma venda e toque em “Registrar venda”.</span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -252,15 +260,6 @@ export default function SlideSimulator(_: SlideProps) {
   )
 }
 
-function Info({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
-  return (
-    <div>
-      <p className="text-slate-400">{k}</p>
-      <p className={`num mt-0.5 ${strong ? 'font-bold text-white' : 'text-slate-200'}`}>{v}</p>
-    </div>
-  )
-}
-
 function Recibo({ r }: { r: Nota }) {
   const { v } = r
   const data = r.data.toLocaleDateString('pt-BR')
@@ -278,7 +277,7 @@ function Recibo({ r }: { r: Nota }) {
         <p>CNPJ {POSTO.cnpj}</p>
         <p className="mt-2 font-bold">DANFE · NF-e MOD. 55 Nº {String(r.n).padStart(9, '0')}</p>
         <p>
-          {data} {hora} · Bomba 04 · Frentista: Cícero
+          {data} {hora} · Caixa 01 · Operador: Cícero
         </p>
       </div>
       <div className="my-2 border-t border-dashed border-slate-400" />
@@ -288,11 +287,19 @@ function Recibo({ r }: { r: Nota }) {
       <p className="font-bold">ÓRGÃO: {v.secretaria}</p>
       <div className="my-2 border-t border-dashed border-slate-400" />
       <Row a="Ordem" b={ordemDe(r.n)} />
-      <Row a="CFOP" b="5.656" />
-      <Row a="Veículo" b={`${v.rotulo} · ${v.placa}`} />
-      <Row a="Motorista" b={v.motorista} />
-      <Row a="Hodômetro" b={`${v.km.toLocaleString('pt-BR')} km`} />
-      <Row a={v.produto} b={`${litrosFmt(v.litros)} x ${brl(v.preco)}`} />
+      <Row a="Retirado por" b={v.recebedor} />
+      {v.detalhes.map(([a, b]) => (
+        <Row key={a} a={a} b={b} />
+      ))}
+      <div className="my-2 border-t border-dashed border-slate-400" />
+      {v.itens.map((i) => (
+        <div key={i.nome} className="mb-1">
+          <p>
+            {i.nome} · CFOP {i.cfop}
+          </p>
+          <Row a={`${qtdFmt(i)} x ${brl(i.preco)}`} b={brl(i.qtd * i.preco)} />
+        </div>
+      ))}
       <div className="mt-1 flex justify-between text-[13px] font-bold">
         <span>TOTAL</span>
         <span>{brl(r.total)}</span>
@@ -301,7 +308,7 @@ function Recibo({ r }: { r: Nota }) {
         SIMULAÇÃO — SEM VALOR FISCAL
       </div>
       <p className="text-center text-[10.5px]">Entra na fatura do período deste órgão.</p>
-      <div className="mt-6 border-t border-slate-600 pt-1 text-center text-[10.5px]">Conferência do motorista</div>
+      <div className="mt-6 border-t border-slate-600 pt-1 text-center text-[10.5px]">Conferência de quem retirou</div>
       <p className="mt-2 text-center text-xs text-slate-400">XML enviado ao e-mail do órgão</p>
       {/* serrilhado */}
       <div

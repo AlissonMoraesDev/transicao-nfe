@@ -195,7 +195,7 @@ export default function App() {
 
   return (
     <div
-      className={`relative h-[100dvh] overflow-hidden ${pres.presenting ? 'presenting' : ''} ${pres.idle ? 'idle' : ''}`}
+      className={`relative h-[100dvh] overflow-clip ${pres.presenting ? 'presenting' : ''} ${pres.idle ? 'idle' : ''}`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => (touch.current = null)}

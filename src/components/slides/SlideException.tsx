@@ -35,17 +35,17 @@ const FORMAS = [
   {
     icon: ClipboardList,
     titulo: 'Ordem digital numerada',
-    texto: 'O gestor de frota autoriza cada abastecimento por sistema ou e-mail institucional: placa, motorista, combustível e limite.',
+    texto: 'O órgão autoriza cada compra por sistema ou e-mail institucional: itens ou combustível, quantidade, limite e quem retira.',
   },
   {
     icon: Wallet,
     titulo: 'Cota por órgão e empenho',
-    texto: 'Cada secretaria tem saldo próprio ligado ao empenho. O posto acompanha o consumo antes de o saldo acabar.',
+    texto: 'Cada secretaria tem saldo próprio ligado ao empenho. O vendedor acompanha o consumo antes de o saldo acabar.',
   },
   {
     icon: CreditCard,
-    titulo: 'Cartão ou tag de frota',
-    texto: 'Veículo e motorista são identificados na bomba, o que reduz digitação e troca de órgão na nota.',
+    titulo: 'Identificação de quem retira',
+    texto: 'Lista de servidores autorizados na loja e cartão ou tag de frota na bomba reduzem digitação e troca de órgão na nota.',
   },
   {
     icon: CalendarRange,
@@ -72,8 +72,8 @@ export default function SlideException(_: SlideProps) {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show">
       <SlideHeader
-        titulo="Como o órgão organiza as ordens de abastecimento"
-        sub="Quatro formas de o cliente do posto controlar quem abastece, quanto e em qual órgão, para a fatura fechar sem divergência."
+        titulo="Como o órgão organiza as ordens de fornecimento"
+        sub="Quatro formas de o cliente controlar quem compra, o quê, quanto e em qual órgão, para a fatura fechar sem divergência."
       />
 
       {/* Formas de organização */}
@@ -94,7 +94,7 @@ export default function SlideException(_: SlideProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold">Cadastro que evita rejeição</h3>
-            <p className="text-sm text-slate-400">Confira 3 dados do órgão antes do abastecimento, para a NF-e não travar no caixa.</p>
+            <p className="text-sm text-slate-400">Confira 3 dados do órgão antes da venda, para a NF-e não travar no caixa.</p>
           </div>
           <div className="inline-flex rounded-xl border border-slate-800 bg-ink/60 p-1 text-xs font-semibold">
             {(['ok', 'erro'] as const).map((c) => (
