@@ -25,12 +25,12 @@ export function SlideHeader({ titulo, sub }: { titulo: React.ReactNode; sub?: Re
     <motion.div variants={stagger} className="cabecalho mb-7 max-w-3xl">
       <motion.h2
         variants={tituloReveal}
-        className="break-words text-2xl font-extrabold !leading-[1.16] sm:text-4xl lg:text-[2.75rem]"
+        className="break-words text-[1.75rem] font-extrabold !leading-[1.08] !tracking-[-0.03em] sm:text-5xl lg:text-[3.5rem]"
       >
         {titulo}
       </motion.h2>
       {sub && (
-        <motion.p variants={rise} className="mt-4 max-w-[62ch] text-base leading-relaxed text-slate-300 sm:text-lg">
+        <motion.p variants={rise} className="mt-4 max-w-[62ch] text-base leading-relaxed text-slate-600 sm:text-lg">
           {sub}
         </motion.p>
       )}
@@ -52,13 +52,13 @@ export function FlowConnector({
   blocked?: boolean
 }) {
   const parado = useReducedMotion()
-  const color = tone === 'danger' ? '#EF4444' : '#10B981'
+  const color = tone === 'danger' ? '#F43F5E' : '#059669'
   const fim = blocked ? '48%' : '100%'
   const eixo = vertical ? 'y' : 'x'
   // O trilho ocupa a linha inteira: transladar o trilho em % percorre a linha só com transform.
   const trilho = 'pointer-events-none absolute inset-0'
   const ponto = `absolute h-2 w-2 rounded-full ${vertical ? '-left-[3.5px] -top-1' : '-left-1 -top-[3.5px]'}`
-  const cor = { background: color, boxShadow: `0 2px 10px ${color}` }
+  const cor = { background: color, boxShadow: `0 2px 8px ${color}66` }
   return (
     <div
       className={`relative ${vertical ? 'mx-auto h-10 w-px' : 'h-px w-full'}`}

@@ -34,23 +34,23 @@ const CHECKS = [
 const FORMAS = [
   {
     icon: ClipboardList,
-    titulo: 'Ordem digital numerada',
-    texto: 'O órgão autoriza cada compra por sistema ou e-mail institucional: itens ou combustível, quantidade, limite e quem retira.',
+    titulo: 'Pedido ou requisição numerada',
+    texto: 'O cliente autoriza cada compra por sistema ou e-mail corporativo: itens, quantidade, limite e quem recebe.',
   },
   {
     icon: Wallet,
-    titulo: 'Cota por órgão e empenho',
-    texto: 'Cada secretaria tem saldo próprio ligado ao empenho. O vendedor acompanha o consumo antes de o saldo acabar.',
+    titulo: 'Limite por centro de custo',
+    texto: 'Cada filial, obra ou secretaria tem limite de crédito ou saldo de empenho próprio, acompanhado antes de estourar.',
   },
   {
     icon: CreditCard,
-    titulo: 'Identificação de quem retira',
-    texto: 'Lista de servidores autorizados na loja e cartão ou tag de frota na bomba reduzem digitação e troca de órgão na nota.',
+    titulo: 'Identificação de quem recebe',
+    texto: 'Lista de compradores e portadores autorizados, com aceite na retirada ou na entrega, evita lançar na unidade errada.',
   },
   {
     icon: CalendarRange,
     titulo: 'Conferência em calendário fixo',
-    texto: 'Toda semana, cruzar ordens e NF-es; no fim do período, o órgão atesta e a fatura segue para liquidação.',
+    texto: 'Toda semana, cruzar pedidos e NF-es; no fim do período, o cliente confere e a fatura segue para pagamento.',
   },
 ]
 
@@ -72,31 +72,19 @@ export default function SlideException(_: SlideProps) {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show">
       <SlideHeader
-        titulo="Como o órgão organiza as ordens de fornecimento"
-        sub="Quatro formas de o cliente controlar quem compra, o quê, quanto e em qual órgão, para a fatura fechar sem divergência."
+        titulo="Venda avulsa com NF-e na hora"
+        sub="Compra pontual, à vista ou a prazo, em que a empresa exige a nota na retirada ou entrega: emita direto a NF-e 55 expressa, no PDV ou na retaguarda, sem passar pela NFC-e."
       />
 
-      {/* Formas de organização */}
-      <motion.ul variants={stagger} className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
-        {FORMAS.map((f) => (
-          <motion.li key={f.titulo} variants={rise} className="flex gap-4 border-t border-slate-800 py-4">
-            <f.icon className="mt-1 h-5 w-5 shrink-0 text-emerald-300" />
-            <div>
-              <h3 className="text-base font-bold">{f.titulo}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-300">{f.texto}</p>
-            </div>
-          </motion.li>
-        ))}
-      </motion.ul>
 
       {/* Cadastro que evita rejeição */}
-      <motion.div variants={rise} className="glass mt-5 p-4 sm:p-6 md:p-8">
+      <motion.div variants={rise} className="glass p-4 sm:p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold">Cadastro que evita rejeição</h3>
-            <p className="text-sm text-slate-400">Confira 3 dados do órgão antes da venda, para a NF-e não travar no caixa.</p>
+            <h3 className="text-lg font-bold">Prevenção de rejeição</h3>
+            <p className="text-sm text-slate-500">Valide 3 dados do cliente antes da venda, para a NF-e não travar no caixa.</p>
           </div>
-          <div className="inline-flex max-w-full rounded-xl border border-slate-800 bg-ink/60 p-1 text-xs font-semibold">
+          <div className="inline-flex max-w-full rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-semibold">
             {(['ok', 'erro'] as const).map((c) => (
               <button
                 key={c}
@@ -107,7 +95,7 @@ export default function SlideException(_: SlideProps) {
                   setStatus('idle')
                 }}
                 className={`toque rounded-lg px-3 py-1.5 ${
-                  cenario === c ? (c === 'ok' ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200') : 'text-slate-400'
+                  cenario === c ? (c === 'ok' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') : 'text-slate-500'
                 }`}
               >
                 {c === 'ok' ? 'Cadastro correto' : 'Cadastro com falhas'}
@@ -127,24 +115,24 @@ export default function SlideException(_: SlideProps) {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.1 }}
                   className={`flex gap-3 rounded-xl border p-3.5 ${
-                    ok ? 'border-emerald-500/25 bg-emerald-500/[0.05]' : 'border-red-500/30 bg-red-500/[0.06]'
+                    ok ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'
                   }`}
                 >
-                  <span className={`num grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm font-bold ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}`}>
+                  <span className={`num grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold text-white shadow-sm ${ok ? 'bg-blue-600 shadow-blue-600/20' : 'bg-rose-600 shadow-rose-600/20'}`}>
                     {i + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-sm font-semibold text-slate-900">
                       {c.titulo}
                       <span className="sr-only">{ok ? ': correto' : ': com falha'}</span>
                     </p>
                     {i === 1 && (
-                      <p className="mt-1 text-xs text-slate-400">
-                        Prefeituras e órgãos públicos geralmente são <b className="text-sky-300">Não Contribuintes — Indicador 9</b>, sem IE informada.
+                      <p className="mt-1 text-xs text-slate-500">
+                        1 Contribuinte, 2 Isento ou 9 Não Contribuinte. Prefeituras e prestadores de serviço sem IE em geral são <b className="text-blue-700">Indicador 9</b>.
                       </p>
                     )}
                     {!ok && (
-                      <p className="mt-1 text-xs font-medium text-red-300">
+                      <p className="mt-1 text-xs font-medium text-rose-700">
                         {i === 1 ? 'Indicador 1 exige IE válida — a SEFAZ rejeita a nota.' : 'Faltam o logradouro, o CEP e o e-mail que recebe o XML.'}
                       </p>
                     )}
@@ -155,8 +143,8 @@ export default function SlideException(_: SlideProps) {
           </ul>
 
           {/* Ficha + emissão */}
-          <div className="ficha rounded-xl border border-slate-800 bg-ink/60 p-3 sm:p-4">
-            <h4 className="text-sm font-semibold text-white">Cadastro do cliente no ERP</h4>
+          <div className="ficha rounded-xl border border-slate-200 bg-slate-100/80 p-3 sm:p-4">
+            <h4 className="text-sm font-semibold text-slate-900">Cadastro do cliente no ERP</h4>
             <dl className="mt-3 space-y-2 text-sm">
               <Campo k="Razão social" v={[cad.razao]} livre />
               <Campo k="CNPJ" v={[cad.cnpj, cad.cnpjStatus]} ok />
@@ -177,7 +165,7 @@ export default function SlideException(_: SlideProps) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   className={`mt-3 flex items-start gap-2 rounded-lg p-3 text-sm ${
-                    cenario === 'ok' ? 'bg-emerald-500/10 text-emerald-200' : 'bg-red-500/10 text-red-200'
+                    cenario === 'ok' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
                   }`}
                 >
                   {cenario === 'ok' ? <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
@@ -191,6 +179,19 @@ export default function SlideException(_: SlideProps) {
           </div>
         </div>
       </motion.div>
+
+      <h3 className="mb-3 mt-8 text-lg font-bold">E para quem compra todo mês: como organizar pedidos</h3>
+      <motion.ul variants={stagger} className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
+        {FORMAS.map((f) => (
+          <motion.li key={f.titulo} variants={rise} className="flex gap-4 border-t border-slate-200 py-4">
+            <f.icon className="mt-1 h-5 w-5 shrink-0 text-emerald-700" />
+            <div>
+              <h3 className="text-base font-bold">{f.titulo}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">{f.texto}</p>
+            </div>
+          </motion.li>
+        ))}
+      </motion.ul>
     </motion.div>
   )
 }
@@ -198,9 +199,9 @@ export default function SlideException(_: SlideProps) {
 /** Cada trecho do valor quebra inteiro: CNPJ, CEP e domínio do e-mail nunca se partem no meio. */
 function Campo({ k, v, ok, icon, junto, livre }: { k: string; v: string[]; ok?: boolean; icon?: boolean; junto?: boolean; livre?: boolean }) {
   return (
-    <div className="campo border-b border-slate-800/70 pb-2 last:border-0">
-      <dt className="text-xs text-slate-400">{k}</dt>
-      <dd className={`min-w-0 break-words font-mono text-xs ${ok === undefined ? 'text-slate-200' : ok ? 'text-emerald-300' : 'text-red-300'}`}>
+    <div className="campo border-b border-slate-200/70 pb-2 last:border-0">
+      <dt className="text-xs text-slate-500">{k}</dt>
+      <dd className={`min-w-0 break-words font-mono text-xs ${ok === undefined ? 'text-slate-700' : ok ? 'text-emerald-700' : 'text-rose-700'}`}>
         {icon && <AtSign className="mr-1 inline h-3 w-3 align-[-0.125em]" aria-hidden />}
         {v.map((p, i) => (
           <Fragment key={i}>

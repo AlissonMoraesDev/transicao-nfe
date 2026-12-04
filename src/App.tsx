@@ -12,18 +12,20 @@ const SlideSimulator = lazy(() => import('./components/slides/SlideSimulator'))
 const SlideWorkflow = lazy(() => import('./components/slides/SlideWorkflow'))
 const SlideException = lazy(() => import('./components/slides/SlideException'))
 const SlideChecklist = lazy(() => import('./components/slides/SlideChecklist'))
+const SlideClosing = lazy(() => import('./components/slides/SlideClosing'))
 const PresenterPanel = lazy(() => import('./components/PresenterPanel'))
 import { usePresentation } from './hooks/usePresentation'
 import { usePersistentState } from './hooks/usePersistentState'
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities'
 import { usePresenterMode } from './hooks/usePresenterMode'
 import { useMeetingTimer } from './hooks/useMeetingTimer'
-import { CONSULTOR_PADRAO, POSTO } from './data/content'
+import { CONSULTOR_PADRAO, DATABIT, EMITENTE, type Perfil } from './data/content'
+import { useSuperficie } from './hooks/useSuperficie'
 
 const variants = {
-  enter: (dir: number) => ({ opacity: 0, y: 20, x: dir * 40 }),
-  center: { opacity: 1, y: 0, x: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
-  exit: (dir: number) => ({ opacity: 0, y: -6, x: dir * -24, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }),
+  enter: (dir: number) => ({ opacity: 0, y: 28, x: dir * 24, scale: 1 }),
+  center: { opacity: 1, y: 0, x: 0, scale: 1, transition: { type: 'spring', stiffness: 260, damping: 28 } },
+  exit: { opacity: 0, scale: 0.97, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } },
 }
 
 export default function App() {
@@ -53,7 +55,10 @@ export default function App() {
 
   // Estado do checklist (Etapa 6) — persiste no navegador
   const [feitos, setFeitos] = usePersistentState<Record<string, boolean>>('nfe55:checklist', {})
-  const [cliente, setCliente] = usePersistentState('nfe55:cliente', POSTO.razao)
+  const [cliente, setCliente] = usePersistentState('nfe55:cliente', EMITENTE.razao)
+  useEffect(() => {
+    if (cliente === 'Auto Posto Litoral Ltda') setCliente(EMITENTE.razao)
+  }, [cliente, setCliente])
   const [consultor, setConsultor] = usePersistentState('nfe55:consultor', CONSULTOR_PADRAO)
   // Navegadores que já abriram a apresentação guardaram o nome de exemplo antigo
   useEffect(() => {
@@ -61,6 +66,8 @@ export default function App() {
   }, [consultor, setConsultor])
 
   const total = SLIDES.length
+  const [segmento, setSegmento] = usePersistentState<string>('nfe55:segmento', 'publico')
+  const superficie = useSuperficie()
 
   // Pré-carrega as demais etapas em segundo plano: a troca de slide não espera a rede.
   useEffect(() => {
@@ -70,6 +77,7 @@ export default function App() {
       import('./components/slides/SlideWorkflow').catch(() => {})
       import('./components/slides/SlideException').catch(() => {})
       import('./components/slides/SlideChecklist').catch(() => {})
+      import('./components/slides/SlideClosing').catch(() => {})
     }
     const id = window.setTimeout(warm, 800)
     return () => window.clearTimeout(id)
@@ -125,7 +133,7 @@ export default function App() {
           if (!e.repeat) alternarConsultor()
           break
         default:
-          if (/^[1-6]$/.test(e.key)) go(Number(e.key) - 1)
+          if (/^[1-9]$/.test(e.key) && Number(e.key) <= total) go(Number(e.key) - 1)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -207,7 +215,7 @@ export default function App() {
     }
     setToast({ msg, ms: 6000 })
   }
-  const slideProps = { go, next, presenting: pres.presenting, onPresent: pres.enter }
+  const slideProps = { go, next, presenting: pres.presenting, onPresent: pres.enter, segmento: segmento as Perfil['id'], setSegmento }
 
   const renderSlide = () => {
     switch (SLIDES[index].id) {
@@ -221,6 +229,8 @@ export default function App() {
         return <SlideWorkflow {...slideProps} />
       case 'excecao':
         return <SlideException {...slideProps} />
+      case 'encerramento':
+        return <SlideClosing {...slideProps} />
       default:
         return (
           <SlideChecklist
@@ -245,13 +255,13 @@ export default function App() {
       className={`relative h-screen overflow-hidden supports-[height:100dvh]:h-[100dvh] supports-[overflow:clip]:overflow-clip ${pres.presenting ? 'presenting' : ''} ${pres.idle ? 'idle' : ''} ${
         consultorModo.estado === 'aberto' ? `consultor-aberto ${expandido ? 'consultor-expandido' : ''}` : ''
       }`}
+      {...superficie}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => (touch.current = null)}
     >
-      {/* Fundo: gradiente radial no lugar de blur, que pesa em celular */}
-      <div className="pointer-events-none absolute inset-x-0 -top-40 h-[520px] bg-[radial-gradient(closest-side,rgba(59,130,246,.12),transparent)]" />
-      <div className="pointer-events-none absolute -bottom-40 right-0 h-[420px] w-full max-w-[620px] bg-[radial-gradient(closest-side,rgba(16,185,129,.08),transparent)]" />
+      {/* Fundo: gradiente radial muito suave no topo */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,#EFF6FF_0%,#F8FAFC_55%,#F1F5F9_100%)]" />
 
       <TopBar
         index={index}
@@ -262,6 +272,21 @@ export default function App() {
       />
 
       <main className="palco">
+        {/* Número monumental ao fundo: se desloca de leve com o ponteiro */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={SLIDES[index].id}
+              initial={{ opacity: 0, y: 60 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -40 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="marca num"
+            >
+              {SLIDES[index].marca}
+            </motion.span>
+          </AnimatePresence>
+        </div>
         <AnimatePresence initial={false} custom={dir} mode="wait">
           <motion.section
             key={SLIDES[index].id}
@@ -300,6 +325,20 @@ export default function App() {
         visible={showChrome}
       />
 
+      {/* Assinatura no canto, onde sobra espaço ao lado do menu */}
+      {!pres.presenting && consultorModo.estado !== 'aberto' && (
+        <a
+          href={DATABIT.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fixed bottom-4 left-4 z-30 hidden max-w-[13rem] text-xs leading-snug text-slate-500 hover:text-slate-900 min-[1280px]:block"
+        >
+          Desenvolvido por <b className="font-semibold text-blue-700">{DATABIT.nome}</b>
+          <br />
+          {DATABIT.dominio}
+        </a>
+      )}
+
       {/* HUD do modo apresentação */}
       <AnimatePresence>
         {pres.presenting && showChrome && (
@@ -315,7 +354,7 @@ export default function App() {
         )}
       </AnimatePresence>
       {pres.presenting && (
-        <div className="num contador pointer-events-none fixed bottom-5 right-6 z-30 text-sm font-semibold text-slate-400">
+        <div className="num contador pointer-events-none fixed bottom-5 right-6 z-30 text-sm font-semibold text-slate-500">
           {String(index + 1).padStart(2, '0')} <span className="text-slate-700">/ {String(total).padStart(2, '0')}</span>
         </div>
       )}
@@ -330,12 +369,12 @@ export default function App() {
             initial={{ opacity: 0, y: 16, x: '-50%' }}
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={{ opacity: 0, y: 16, x: '-50%' }}
-            className="glass aviso fixed bottom-28 left-1/2 z-[70] flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 px-4 py-2.5 text-sm text-slate-200 shadow-2xl"
+            className="glass aviso fixed bottom-28 left-1/2 z-[70] flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 px-4 py-2.5 text-sm text-slate-700 shadow-2xl"
           >
             {toast.consultor ? (
-              <Mic className="h-4 w-4 shrink-0 text-amber-300" />
+              <Mic className="h-4 w-4 shrink-0 text-amber-700" />
             ) : (
-              <Maximize2 className="h-4 w-4 shrink-0 text-tech" />
+              <Maximize2 className="h-4 w-4 shrink-0 text-blue-600" />
             )}
             {toast.msg}
           </motion.div>

@@ -2,7 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { FileDown, Printer, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { CHECKLIST, CONSULTORIA, ORIENTACOES } from '../data/content'
+import { CHECKLIST, CONSULTORIA, DATABIT, ORIENTACOES } from '../data/content'
+import { Assinatura } from './Assinatura'
 import { isEmbeddedHost } from '../lib/hostDownloads'
 
 type Props = {
@@ -54,7 +55,7 @@ export function PlanSummaryModal({ open, onClose, cliente, consultor, feitos, on
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+            className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-3 backdrop-blur-sm sm:items-center sm:p-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -77,7 +78,7 @@ export function PlanSummaryModal({ open, onClose, cliente, consultor, feitos, on
                   Resumo do plano de ação
                 </p>
                 <div className="flex items-center gap-2">
-                  <button onClick={onExportPdf} className="btn bg-emerald-600 !py-2 text-xs text-white hover:bg-emerald-700">
+                  <button onClick={onExportPdf} className="btn bg-ok !py-2 text-xs text-white hover:bg-emerald-800">
                     <FileDown className="h-4 w-4" /> Baixar PDF
                   </button>
                   {!isEmbeddedHost() && (
@@ -127,11 +128,16 @@ function PlanoDocumento({
   return (
     <article className={`bg-white font-sans text-slate-700 ${print ? 'p-0' : 'p-6 sm:p-10'}`} style={{ colorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
       <div className="flex items-start justify-between border-b-2 border-emerald-600 pb-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-900">{CONSULTORIA.nome}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
+          {DATABIT.nome} ·{' '}
+          <a href={DATABIT.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 normal-case tracking-normal underline">
+            {DATABIT.dominio}
+          </a>
+        </p>
         <p className="text-xs text-slate-500">Emitido em {hoje}</p>
       </div>
       <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">Plano de Ação: Prontidão para 14/12/2026</h1>
-      <p className="mt-1 text-sm text-slate-600">NF-e modelo 55 e faturamento por órgão · Ajustes SINIEF 32/2025 e 29/2026</p>
+      <p className="mt-1 text-sm text-slate-600">NF-e modelo 55 e faturamento por cliente e centro de custo · Ajustes SINIEF 32/2025 e 29/2026</p>
 
       <div className="mt-5 grid grid-cols-3 gap-4 rounded-xl border border-slate-200 p-4 text-sm">
         <div>
@@ -164,7 +170,7 @@ function PlanoDocumento({
             <li key={c.id} className="flex gap-3 py-3" style={{ breakInside: 'avoid' }}>
               <span
                 className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border-2 text-[11px] font-bold ${
-                  on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400'
+                  on ? 'border-ok bg-ok text-white' : 'border-slate-400'
                 }`}
               >
                 {on ? '✓' : ''}
@@ -200,19 +206,20 @@ function PlanoDocumento({
 
       <div className="mt-12 grid grid-cols-2 gap-10 text-xs text-slate-500" style={{ breakInside: 'avoid' }}>
         <div className="break-words border-t border-slate-400 pt-1.5">
-          Responsável pelo cliente
+          Gestor responsável (cliente)
           <br />
           {cliente}
         </div>
         <div className="break-words border-t border-slate-400 pt-1.5">
-          Consultor responsável
+          Consultor {DATABIT.nome}
           <br />
           {consultor}
         </div>
       </div>
-      <p className="mt-8 border-t border-slate-200 pt-2 text-[11px] text-slate-400">
-        {CONSULTORIA.nome} · {CONSULTORIA.contato}
+      <p className="mt-8 border-t border-slate-200 pt-2 text-[11px] text-slate-500">
+        {CONSULTORIA.contato}
       </p>
+      <Assinatura className="mt-1 text-[11px] text-slate-500" />
     </article>
   )
 }

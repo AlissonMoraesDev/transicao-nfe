@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf'
 import {
   CHECKLIST,
   CONSULTORIA,
+  DATABIT,
   ORIENTACOES,
   VIGENCIA_LABEL,
   type ChecklistItem,
@@ -45,7 +46,7 @@ export function buildChecklistPdf(dados: PlanoPdfInput): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   doc.setProperties({
     title: `Plano de Ação - Prontidão ${VIGENCIA_LABEL} - ${input.cliente}`,
-    subject: 'NF-e modelo 55 e faturamento por órgão (Ajustes SINIEF 32/2025 e 29/2026)',
+    subject: 'NF-e modelo 55 e faturamento por centro de custo (Ajustes SINIEF 32/2025 e 29/2026)',
     author: CONSULTORIA.nome,
     creator: CONSULTORIA.nome,
   })
@@ -76,7 +77,7 @@ export function buildChecklistPdf(dados: PlanoPdfInput): jsPDF {
   y += 2
   font('bold', 9)
   color(C.ink)
-  doc.text(CONSULTORIA.nome.toUpperCase(), M, y)
+  doc.textWithLink(`${DATABIT.nome.toUpperCase()} · ${DATABIT.dominio}`, M, y, { url: DATABIT.url })
   font('normal', 8.5)
   color(C.mute)
   const dataFmt = emitido.toLocaleDateString('pt-BR') + ' ' + emitido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -89,7 +90,7 @@ export function buildChecklistPdf(dados: PlanoPdfInput): jsPDF {
   y += 6.5
   font('normal', 10)
   color(C.text)
-  doc.text('NF-e modelo 55 e faturamento por órgão · Ajustes SINIEF 32/2025 e 29/2026', M, y)
+  doc.text('NF-e modelo 55 e faturamento por centro de custo · Ajustes SINIEF 32/2025 e 29/2026', M, y)
 
   // ---------- Caixa de identificação + progresso ----------
   y += 7
@@ -237,9 +238,9 @@ export function buildChecklistPdf(dados: PlanoPdfInput): jsPDF {
   doc.line(M + sw + 14, y, W - M, y)
   font('normal', 8.5)
   color(C.mute)
-  doc.text('Responsável pelo cliente', M, y + 4.5)
+  doc.text('Gestor responsável (cliente)', M, y + 4.5)
   doc.text(assCliente, M, y + 8.5)
-  doc.text('Consultor responsável', M + sw + 14, y + 4.5)
+  doc.text(`Consultor ${DATABIT.nome}`, M + sw + 14, y + 4.5)
   doc.text(assConsultor, M + sw + 14, y + 8.5)
 
   // ---------- Rodapé em todas as páginas ----------
@@ -251,8 +252,9 @@ export function buildChecklistPdf(dados: PlanoPdfInput): jsPDF {
     doc.line(M, H - 14, W - M, H - 14)
     font('normal', 7.5)
     color(C.mute)
-    doc.text(`${CONSULTORIA.nome} · ${CONSULTORIA.contato}`, M, H - 9.5)
-    doc.text(`Página ${p} de ${pages}`, W - M, H - 9.5, { align: 'right' })
+    doc.textWithLink(`Desenvolvido por ${DATABIT.nome} — ${DATABIT.dominio} | ${DATABIT.area}`, M, H - 9.5, { url: DATABIT.url })
+    doc.text(CONSULTORIA.contato, M, H - 5.5)
+    doc.text(`Página ${p} de ${pages}`, W - M, H - 5.5, { align: 'right' })
   }
 
   return doc

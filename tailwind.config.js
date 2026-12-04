@@ -8,11 +8,13 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        ink: '#090D16',
-        danger: '#EF4444',
-        warn: '#F59E0B',
-        ok: '#10B981',
-        tech: '#3B82F6',
+        // Legendas: um tom abaixo de #64748B para passar de 4,5:1 também sobre cinza claro
+        slate: { 500: '#5A687D' },
+        danger: '#E11D48',
+        warn: '#D97706',
+        // emerald-700: texto branco sobre o botão passa de 4,5:1
+        ok: '#047857',
+        tech: '#2563EB',
       },
     },
   },

@@ -18,7 +18,7 @@ type Props = {
   fechar: () => void
 }
 
-const icone = 'toque grid shrink-0 place-items-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white'
+const icone = 'toque grid shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900'
 
 export default function PresenterPanel({ estado, index, timer, expandido, setExpandido, abrir, minimizar, fechar }: Props) {
   const { largo } = useDeviceCapabilities()
@@ -34,7 +34,7 @@ export default function PresenterPanel({ estado, index, timer, expandido, setExp
         <button
           onClick={abrir}
           aria-label={`Abrir Modo Consultor (cronômetro ${timer.tempo})`}
-          className="fixed bottom-24 right-0 z-[45] grid h-11 w-11 place-items-center rounded-l-xl border border-r-0 border-amber-500/30 bg-slate-950/90 text-amber-300/80 hover:text-amber-200"
+          className="fixed bottom-24 right-0 z-[45] grid h-11 w-11 place-items-center rounded-l-xl border border-r-0 border-amber-200 bg-white text-amber-700 hover:text-amber-900"
         >
           <Mic className="h-4 w-4" />
         </button>
@@ -48,15 +48,15 @@ export default function PresenterPanel({ estado, index, timer, expandido, setExp
             animate={{ x: 0, y: 0, opacity: 1 }}
             exit={inicio}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed flex flex-col border-amber-500/30 bg-slate-950/95 shadow-2xl backdrop-blur-xl ${
+            className={`fixed flex flex-col border-amber-400 bg-white/[0.98] shadow-2xl backdrop-blur-xl ${
               largo
-                ? 'inset-y-0 right-0 z-[45] w-[var(--gaveta)] border-l'
+                ? 'inset-y-0 right-0 z-[45] w-[var(--gaveta)] border-l-2'
                 : `folha-consultor inset-x-0 z-[39] rounded-t-2xl border-t ${expandido ? 'h-[calc(100dvh-10rem)]' : 'h-[45dvh]'}`
             }`}
           >
-            <div className="consultor-cab border-b border-slate-800 px-3 py-2">
+            <div className="consultor-cab border-b border-amber-200 bg-amber-50/80 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="whitespace-nowrap rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-bold tracking-wide text-amber-200">
+                <span className="whitespace-nowrap rounded-md border border-amber-300 bg-amber-100 px-2 py-1 text-xs font-bold tracking-wide text-amber-800">
                   MODO CONSULTOR
                 </span>
                 <div className="flex items-center">
@@ -80,7 +80,7 @@ export default function PresenterPanel({ estado, index, timer, expandido, setExp
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <span role="timer" aria-label="Tempo de reunião" className="num mr-2 font-mono text-2xl font-semibold text-white">
+                <span role="timer" aria-label="Tempo de reunião" className="num mr-2 font-mono text-2xl font-semibold text-slate-900">
                   {timer.tempo}
                 </span>
                 <button onClick={timer.alternar} aria-label={timer.rodando ? 'Pausar cronômetro' : 'Iniciar cronômetro'} className={icone}>
@@ -102,18 +102,18 @@ export default function PresenterPanel({ estado, index, timer, expandido, setExp
                   transition={{ duration: 0.18 }}
                   className="space-y-4"
                 >
-                  <p className="num text-xs text-slate-400">
+                  <p className="num text-xs text-slate-500">
                     Etapa {index + 1} de {SLIDES.length} · {slide.titulo} · sugestão: {nota.minutos} min
                   </p>
-                  <Bloco icon={Mic} titulo="O que falar" tom="text-sky-300">
-                    <p className="text-base leading-relaxed text-slate-100">{nota.falar}</p>
+                  <Bloco icon={Mic} titulo="O que falar" tom="text-blue-700">
+                    <p className="text-base leading-relaxed text-slate-800">{nota.falar}</p>
                   </Bloco>
-                  <Bloco icon={Lightbulb} titulo="Argumento de valor" tom="text-emerald-300">
-                    <p className="text-sm leading-relaxed text-slate-300">{nota.valor}</p>
+                  <Bloco icon={Lightbulb} titulo="Argumento de valor" tom="text-emerald-700">
+                    <p className="text-sm leading-relaxed text-slate-600">{nota.valor}</p>
                   </Bloco>
-                  <Bloco icon={Shield} titulo="Quebra de objeção" tom="text-amber-300">
-                    <p className="text-sm font-semibold text-white">“{nota.objecao.pergunta}”</p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-300">{nota.objecao.resposta}</p>
+                  <Bloco icon={Shield} titulo="Quebra de objeção" tom="text-amber-700">
+                    <p className="text-sm font-semibold text-slate-900">“{nota.objecao.pergunta}”</p>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-600">{nota.objecao.resposta}</p>
                   </Bloco>
                 </motion.div>
               </AnimatePresence>
@@ -127,7 +127,7 @@ export default function PresenterPanel({ estado, index, timer, expandido, setExp
 
 function Bloco({ icon: Icon, titulo, tom, children }: { icon: typeof Mic; titulo: string; tom: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+    <section className="rounded-xl border border-slate-200 bg-white p-3">
       <h2 className={`mb-1.5 flex items-center gap-2 text-sm font-semibold ${tom}`}>
         <Icon className="h-4 w-4 shrink-0" /> {titulo}
       </h2>

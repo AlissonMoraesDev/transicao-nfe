@@ -44,12 +44,12 @@ function BarraMovel({ index, go, prev, next, visible }: Props) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-ink/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.25)] backdrop-blur-xl px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
         >
           {lista && (
             <>
               <button aria-label="Fechar lista de etapas" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setLista(false)} />
-              <ol id="lista-etapas" className="absolute inset-x-2 bottom-full mb-2 max-h-[60dvh] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl">
+              <ol id="lista-etapas" className="absolute inset-x-2 bottom-full mb-2 max-h-[60dvh] overflow-y-auto rounded-2xl border border-slate-300 bg-white p-1.5 shadow-2xl">
                 {SLIDES.map((s, i) => (
                   <li key={s.id}>
                     <button
@@ -58,7 +58,7 @@ function BarraMovel({ index, go, prev, next, visible }: Props) {
                         setLista(false)
                       }}
                       aria-current={i === index ? 'step' : undefined}
-                      className={`${botao} w-full !justify-start gap-3 !px-3 text-left ${i === index ? 'bg-tech/20 text-white' : 'text-slate-300'}`}
+                      className={`${botao} w-full !justify-start gap-3 !px-3 text-left ${i === index ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
                     >
                       <s.icon className="h-4 w-4 shrink-0" />
                       {i + 1}. {s.curto}
@@ -69,19 +69,19 @@ function BarraMovel({ index, go, prev, next, visible }: Props) {
             </>
           )}
           <div className="grid grid-cols-[1fr_auto_1fr] gap-1.5 min-[360px]:gap-2">
-            <button onClick={prev} disabled={index === 0} className={`${botao} border border-slate-700 bg-slate-900 text-slate-100`}>
+            <button onClick={prev} disabled={index === 0} className={`${botao} border border-slate-300 bg-white text-slate-800`}>
               <ChevronLeft className="h-5 w-5 shrink-0" /> Anterior
             </button>
             <button
               onClick={() => setLista((v) => !v)}
               aria-expanded={lista}
               aria-controls="lista-etapas"
-              className={`${botao} num whitespace-nowrap text-xs text-slate-300`}
+              className={`${botao} num whitespace-nowrap text-xs text-slate-600`}
             >
               Etapa {index + 1} de {total}
               <ChevronUp className={`h-3.5 w-3.5 transition-transform ${lista ? 'rotate-180' : ''}`} />
             </button>
-            <button onClick={next} disabled={index === total - 1} className={`${botao} bg-ok text-ink`}>
+            <button onClick={next} disabled={index === total - 1} className={`${botao} bg-ok text-white`}>
               Próximo <ChevronRight className="h-5 w-5 shrink-0" />
             </button>
           </div>
@@ -101,13 +101,13 @@ function DockAmplo({ index, go, prev, next, presenting, onTogglePresent, visible
           animate={{ opacity: 1, y: 0, x: '-50%' }}
           exit={{ opacity: 0, y: 24, x: '-50%' }}
           transition={{ duration: 0.3 }}
-          className="glass fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex items-center gap-0.5 !rounded-2xl p-1 sm:gap-1 sm:p-1.5 shadow-[0_20px_60px_-20px_rgba(0,0,0,.8)]"
+          className="glass fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex items-center gap-0.5 !rounded-2xl p-1 sm:gap-1 sm:p-1.5 !bg-white/95 backdrop-blur-xl !shadow-lg !shadow-slate-900/10"
         >
           <DockBtn label="Anterior (←)" onClick={prev} disabled={index === 0}>
             <ChevronLeft className="h-5 w-5" />
           </DockBtn>
 
-          <div className="mx-1 hidden h-6 w-px bg-slate-800 sm:block" />
+          <div className="mx-1 hidden h-6 w-px bg-slate-100 sm:block" />
 
           {SLIDES.map((s, i) => {
             const Icon = s.icon
@@ -117,12 +117,12 @@ function DockAmplo({ index, go, prev, next, presenting, onTogglePresent, visible
                 key={s.id}
                 onClick={() => go(i)}
                 aria-current={active ? 'step' : undefined}
-                className="group relative grid h-11 w-11 place-items-center rounded-xl text-slate-400 transition-[color,transform] hover:text-white active:scale-95"
+                className="group relative grid h-11 w-11 place-items-center rounded-xl text-slate-500 transition-[color,transform] hover:text-slate-900 active:scale-95"
               >
                 {active && (
                   <motion.span
                     layoutId="dock-active"
-                    className="absolute inset-0 rounded-xl bg-gradient-to-br from-tech/30 to-ok/20 ring-1 ring-tech/50"
+                    className="absolute inset-0 rounded-xl bg-blue-600 shadow-sm shadow-blue-600/30"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
@@ -130,14 +130,14 @@ function DockAmplo({ index, go, prev, next, presenting, onTogglePresent, visible
                 <span className="sr-only">
                   Etapa {i + 1}: {s.titulo}
                 </span>
-                <span className="pointer-events-none absolute -top-10 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <span className="pointer-events-none absolute -top-10 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                   {i + 1}. {s.curto}
                 </span>
               </button>
             )
           })}
 
-          <div className="mx-1 hidden h-6 w-px bg-slate-800 sm:block" />
+          <div className="mx-1 hidden h-6 w-px bg-slate-100 sm:block" />
 
           <DockBtn label="Próxima (→)" onClick={next} disabled={index === SLIDES.length - 1}>
             <ChevronRight className="h-5 w-5" />
@@ -173,7 +173,7 @@ function DockBtn({
       disabled={disabled}
       aria-label={label}
       title={label}
-      className={`${className} h-11 w-11 place-items-center rounded-xl text-slate-300 transition-[color,background-color,transform] hover:bg-slate-800 hover:text-white active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent`}
+      className={`${className} h-11 w-11 place-items-center rounded-xl text-slate-600 transition-[color,background-color,transform] hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent`}
     >
       {children}
     </button>

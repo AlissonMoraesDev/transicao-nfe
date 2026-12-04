@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Consultores fiscais e de automação comercial que conduzem reuniões presenciais com dois públicos: donos e gerentes de postos de combustível (com loja e troca de óleo), e gestores de clientes PJ e prefeituras que compram com CNPJ combustível e mercadorias. A apresentação é projetada em sala, e o consultor a conduz com teclado ou swipe.
+Consultores da DataBIT Sistemas que conduzem reuniões com empresas de qualquer segmento que vendem a clientes PJ ou órgãos públicos (varejo, material de construção, distribuidoras, autopeças e oficinas, papelarias, supermercados, serviços, postos) e com as equipes de gestão, compras e finanças. A apresentação é projetada em sala e conduzida por teclado ou toque.
 
 ## Product Purpose
 
-Guia interativo que explica a vedação, a partir de 14/12/2026, de NF-e de saída que referencie NFC-e (Ajustes SINIEF 32/2025 e 29/2026) como a operação era feita (NFC-e por venda e NF-e de fechamento) e o fluxo novo, válido para qualquer venda de mercadoria e não só abastecimento: ordem de fornecimento do órgão, NF-e modelo 55 no ato e fatura de cobrança por órgão. O Ajuste SINIEF 11/2025 foi revogado (Ajuste SINIEF 12/2026): NFC-e com CNPJ continua permitida. Não usar comanda nem romaneio. Sucesso é o cliente sair da reunião entendendo a regra, o fluxo e um plano de ação marcado.
+Guia interativo que explica a vedação, a partir de 14/12/2026, de NF-e de saída que referencie NFC-e (Ajustes SINIEF 32/2025 e 29/2026), a operação anterior e o fluxo novo: pedido ou requisição (controle interno), NF-e modelo 55 na saída de cada venda e fatura de cobrança consolidada por cliente e centro de custo. O Ajuste SINIEF 11/2025 foi revogado (Ajuste SINIEF 12/2026): NFC-e com CNPJ continua permitida. Não propor romaneio sem valor fiscal com NF-e única no fechamento. Sucesso é o cliente sair entendendo a regra, o fluxo e um plano de ação marcado.
 
 ## Positioning
 
@@ -24,7 +24,7 @@ Reunião presencial com projetor, em tela cheia, com o consultor navegando por t
 
 ## Capabilities and Constraints
 
-- Seis etapas: capa, comparativo antes/depois, simulador por órgão, fluxo em 3 passos, organização das ordens, checklist.
+- Sete etapas: capa, comparativo, simulador por segmento, operação em 3 momentos, venda avulsa, encerramento (5 NF-es em 1 fatura), checklist. Segmentos: órgãos públicos, construção, distribuidora, autopeças e frota.
 - Progresso do checklist salvo no navegador (localStorage); exportação em PDF (jsPDF) e impressão do resumo.
 - Build estático, sem backend; deve funcionar hospedado em qualquer servidor e offline após carregado.
 - Funciona em tablet e celular, com navegação por swipe, além de desktop e projetor.
@@ -33,7 +33,7 @@ Reunião presencial com projetor, em tela cheia, com o consultor navegando por t
 
 ## Brand Commitments
 
-O consultor e o contato são reais (Alisson Moraes, que assina sem nome de empresa). Os dados do posto (Auto Posto Litoral Ltda), da prefeitura (Vale Verde) e os CNPJs, contatos, veículos e vendas são fictícios e servem de exemplo. O consultor os edita em `src/data/content.ts`. Nenhum desses nomes é compromisso de marca.
+DataBIT Sistemas (databitsistemas.com.br) é a marca que assina o material; o consultor e o contato são reais (Alisson Moraes). Emitente, clientes, CNPJs, contatos e vendas de exemplo são fictícios e ficam em `src/data/content.ts`.
 
 ## Evidence on Hand
 
@@ -48,4 +48,4 @@ Conteúdo e dados de exemplo em `src/data/content.ts`. Não há depoimentos, cli
 
 ## Accessibility & Inclusion
 
-Texto legível à distância em projeção, contraste mínimo WCAG AA, navegação completa por teclado e respeito a `prefers-reduced-motion`.
+Tema claro, para salas iluminadas, projetor, tablet e celular. Texto legível à distância em projeção, contraste mínimo WCAG AA, navegação completa por teclado e respeito a `prefers-reduced-motion`.

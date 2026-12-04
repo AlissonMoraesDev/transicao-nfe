@@ -13,66 +13,78 @@ export const NOTAS: Record<string, NotaEtapa> = {
   hero: {
     minutos: 2,
     falar:
-      'A partir de 14/12/2026, a NF-e de saída não pode mais referenciar NFC-e, salvo NF-e complementar. A NFC-e no CNPJ continua existindo, mas não vira NF-e depois.',
-    valor: 'Ajustar antes evita descobrir o problema só no primeiro fechamento. Estamos nos antecipando.',
+      'Aqui é a DataBIT Sistemas. A partir de 14/12/2026, a NF-e de saída não pode mais referenciar NFC-e, salvo a complementar. Isso afeta loja, distribuidora, material de construção, oficina, serviços, posto e quem fornece a órgão público.',
+    valor: 'Ajustar antes evita descobrir o problema no primeiro fechamento. A DataBIT entra como parceira de tecnologia na transição.',
     objecao: {
       pergunta: 'Meu contador ainda não me avisou.',
       resposta:
-        'A regra está nos Ajustes SINIEF 32/2025 e 29/2026; vamos validar juntos com a contabilidade. A mudança aparece primeiro no caixa e na pista, por isso trazemos a operação agora.',
+        'A regra está nos Ajustes SINIEF 32/2025 e 29/2026; vamos validar juntos com a contabilidade. A mudança aparece primeiro no balcão e na expedição.',
     },
   },
   comparativo: {
     minutos: 3,
     falar:
-      'Antes: um cupom a cada venda no CNPJ e, no fim do mês, uma NF-e CFOP 5.929 citando os cupons. Agora: NF-e modelo 55 em cada venda e uma fatura de cobrança por órgão.',
-    valor: 'Sai a nota de fechamento que referencia cupons, e a conferência passa a acontecer ao longo do mês.',
+      'Antes: um cupom a cada compra no CNPJ e, no fim do mês, uma NF-e CFOP 5.929 citando os cupons. Agora: pedido ou requisição como controle interno, NF-e modelo 55 em cada saída e uma fatura consolidada.',
+    valor: 'Sai a nota de fechamento sobre cupons, e o financeiro deixa de juntar papel para conferir.',
     objecao: {
-      pergunta: 'Posso tirar cupom no CPF do motorista e depois a NF-e para a Prefeitura?',
+      pergunta: 'Não posso entregar só com um romaneio e tirar uma nota única no fim do mês?',
       resposta:
-        'Não recomendamos: seriam dois documentos para a mesma venda, e o cupom sairia em nome de quem não é o comprador. Há risco de problema fiscal e de recusa na prestação de contas.',
+        'Como regra, a mercadoria precisa sair com documento fiscal. Exceções dependem de previsão ou regime específico, que a contabilidade precisa confirmar. O que consolidamos é a cobrança.',
     },
   },
   simulador: {
     minutos: 4,
     falar:
-      'Clique nas vendas. A Prefeitura pode ter um só CNPJ e querer a separação por secretaria: a ordem é conferida, a NF-e sai na hora e o valor soma na conta daquele órgão. No combustível, a placa fica registrada na nota.',
-    valor: 'O fiscal do contrato confere cada ordem com a sua NF-e e com o empenho.',
+      'Escolha o perfil que parece com o cliente: órgão público ou empresa privada. Registre um lançamento: o pedido é conferido, vira NF-e na saída e soma no centro de custo certo.',
+    valor: 'Gestor, comprador e financeiro enxergam quem comprou, o que recebeu e em qual unidade cobrar.',
     objecao: {
-      pergunta: 'Então a fatura também é uma nota? O motorista leva o quê?',
+      pergunta: 'E se cada filial tiver um CNPJ?',
       resposta:
-        'O motorista leva o DANFE da própria NF-e. A fatura não é documento fiscal: ela cobra e relaciona as chaves de acesso das NF-es do período.',
+        'A nota sai no CNPJ do estabelecimento que compra. O cadastro separa por CNPJ e, dentro dele, por centro de custo.',
     },
   },
   fluxo: {
     minutos: 3,
     falar:
-      'São três passos: o órgão autoriza com a ordem de fornecimento; o caixa confere e emite a NF-e 55 no ato; o financeiro concilia e emite uma fatura por órgão.',
-    valor: 'O operador segue o que o sistema pede, e o fechamento não precisa montar nota nova.',
+      'São três passos: a operação identifica o cliente e emite a NF-e na saída; a retaguarda confere por CNPJ e centro de custo; o faturamento fecha uma fatura consolidada.',
+    valor: 'Divergência aparece durante o período, e não no dia do fechamento.',
     objecao: {
-      pergunta: 'Isso vai deixar o atendimento na bomba mais lento?',
+      pergunta: 'Isso vai deixar meu balcão mais lento?',
       resposta:
-        'Depende do PDV, do cadastro e da conexão, porque a NF-e também precisa de autorização da SEFAZ. Vamos medir em um teste antes da vigência.',
+        'Depende do sistema, do cadastro e da conexão, porque a NF-e precisa de autorização da SEFAZ. Vamos medir em um teste antes da vigência.',
     },
   },
   excecao: {
     minutos: 3,
     falar:
-      'Há mais de um jeito de o órgão controlar as ordens; vamos escolher o que combina com a rotina dele. Em todos, o cadastro precisa estar certo, inclusive o Indicador de IE.',
-    valor: 'Cadastro saneado reduz rejeição da SEFAZ e fila no caixa.',
+      'Na venda avulsa em que a empresa exige nota na hora, o caminho é direto a NF-e modelo 55, sem NFC-e antes. Para não travar, validamos CNPJ, Indicador de IE e e-mail.',
+    valor: 'Cadastro saneado reduz rejeição da SEFAZ e fila no balcão.',
     objecao: {
       pergunta: 'Meu operador sabe emitir NF-e 55?',
       resposta:
-        'Com o cadastro pronto e o PDV parametrizado, ele escolhe o órgão, confere a ordem e emite. O treinamento faz parte do plano.',
+        'Com o cadastro pronto e o sistema parametrizado, o fluxo fica guiado. O treinamento faz parte do plano com a DataBIT.',
+    },
+  },
+  encerramento: {
+    minutos: 3,
+    falar:
+      'Este é o ponto principal: cinco compras, cada uma já com sua NF-e, viram uma única fatura por centro de custo. Clique em simular o encerramento.',
+    valor: 'O financeiro do cliente recebe uma cobrança, com total, notas e setor, e confere sem juntar papel.',
+    objecao: {
+      pergunta: 'Eu queria uma nota única no fim do mês, não uma fatura.',
+      resposta:
+        'Como regra, a mercadoria sai com documento fiscal; nota consolidada depende de previsão ou regime específico, a confirmar com a contabilidade. O que consolidamos é a cobrança.',
     },
   },
   checklist: {
     minutos: 4,
-    falar: 'A implantação está dividida em cinco passos. Vamos marcar o que já está pronto e combinar o restante com a equipe.',
-    valor: 'Marque o checklist na hora e gere o PDF para alinhar financeiro e contabilidade.',
+    falar:
+      'A implantação está dividida em cinco passos. Vamos marcar o que já está pronto e combinar o restante com a sua equipe e a DataBIT.',
+    valor: 'O relatório gerado na hora alinha gestor, financeiro e contabilidade.',
     objecao: {
       pergunta: 'Quanto tempo leva para implantar?',
       resposta:
-        'Depende do sistema e da situação dos cadastros; fechamos o prazo depois do diagnóstico. O que mais pesa costuma ser alinhar cadastros e treinar a equipe.',
+        'Depende do sistema e da situação dos cadastros; a DataBIT fecha o prazo depois do diagnóstico.',
     },
   },
 }

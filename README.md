@@ -1,4 +1,4 @@
-# NF-e 55 e faturamento por órgão · Guia Interativo (14/12/2026)
+# NF-e 55 e faturamento B2B · DataBIT Sistemas (14/12/2026)
 
 Apresentação executiva interativa (React + Vite + TypeScript + Tailwind + Framer Motion) sobre o fim da NF-e que referencia NFC-e (Ajustes SINIEF 32/2025 e 29/2026).
 
@@ -10,7 +10,7 @@ npm run build    # gera /dist (estático, pode ser hospedado em qualquer servido
 ```
 
 ## Navegação
-- `←` / `→`, `PageUp` / `PageDown`, `Home` / `End`, teclas `1`–`6`, swipe em tablets
+- `←` / `→`, `PageUp` / `PageDown`, `Home` / `End`, teclas `1`–`7`, swipe em tablets
 - **Modo Apresentação Tela Cheia:** botão no topo, no Dock ou tecla `F` (Esc para sair).
   Usa a Fullscreen API; se o navegador bloquear (iframe/iOS), ativa um modo imersivo.
   Dock e cursor somem após ~3 s sem movimento; tipografia escala para projetor.
@@ -20,4 +20,4 @@ npm run build    # gera /dist (estático, pode ser hospedado em qualquer servido
 - **Ver resumo do plano → Imprimir:** usa `@media print` (só o resumo é impresso).
 
 ## Personalizar
-Dados da consultoria, posto, prefeitura, vendas de exemplo e itens do checklist: `src/data/content.ts`.
+Dados da DataBIT e do consultor, emitente, clientes e vendas de exemplo e itens do checklist: `src/data/content.ts`.
