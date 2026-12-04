@@ -85,12 +85,12 @@ export function PlanSummaryModal({ open, onClose, cliente, consultor, feitos, on
                       <Printer className="h-4 w-4" /> Imprimir
                     </button>
                   )}
-                  <button ref={closeRef} onClick={onClose} aria-label="Fechar" className="grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-200">
+                  <button ref={closeRef} onClick={onClose} aria-label="Fechar" className="grid h-11 w-11 place-items-center rounded-lg text-slate-500 hover:bg-slate-200">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
               </div>
-              <div tabIndex={0} role="region" aria-label="Conteúdo do resumo" className="max-h-[75vh] overflow-y-auto">
+              <div tabIndex={0} role="region" aria-label="Conteúdo do resumo" className="max-h-[70vh] overflow-y-auto overscroll-contain supports-[height:100dvh]:max-h-[70dvh]">
                 <PlanoDocumento cliente={cliente} consultor={consultor} feitos={feitos} />
               </div>
             </motion.div>
@@ -186,6 +186,7 @@ function PlanoDocumento({
         })}
       </ol>
 
+      <div style={{ breakInside: 'avoid' }}>
       <h2 className="mt-6 text-base font-bold text-slate-900">Orientações-chave para a equipe</h2>
       <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-slate-600">
         {ORIENTACOES.map((o, i) => (
@@ -195,6 +196,7 @@ function PlanoDocumento({
           </li>
         ))}
       </ol>
+      </div>
 
       <div className="mt-12 grid grid-cols-2 gap-10 text-xs text-slate-500" style={{ breakInside: 'avoid' }}>
         <div className="break-words border-t border-slate-400 pt-1.5">

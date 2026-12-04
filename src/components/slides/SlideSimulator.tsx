@@ -29,6 +29,7 @@ export default function SlideSimulator(_: SlideProps) {
   const [historico, setHistorico] = useState<Nota[]>([])
   const [atual, setAtual] = useState<Nota | null>(null)
   const timers = useRef<number[]>([])
+  const impressora = useRef<HTMLDivElement>(null)
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
@@ -48,6 +49,11 @@ export default function SlideSimulator(_: SlideProps) {
         const r: Nota = { n: 4521 + historico.length * 7, v: sel, total, data: new Date() }
         setAtual(r)
         setHistorico((h) => [r, ...h])
+        // Em tela estreita o DANFE fica abaixo do painel: leva a pessoa até ele
+        if (window.matchMedia('(max-width: 1023px)').matches) {
+          const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          impressora.current?.scrollIntoView({ block: 'start', behavior: reduzido ? 'auto' : 'smooth' })
+        }
       }, 550 * PASSOS.length + 150),
     )
   }
@@ -77,7 +83,7 @@ export default function SlideSimulator(_: SlideProps) {
 
       <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr]">
         {/* Painel PDV */}
-        <motion.div variants={rise} className="glass p-5 sm:p-6">
+        <motion.div variants={rise} className="glass p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <p className="text-sm font-semibold text-slate-300">PDV · Caixa 01</p>
             <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-300">Venda a prazo / convênio</span>
@@ -100,7 +106,7 @@ export default function SlideSimulator(_: SlideProps) {
                   }}
                   disabled={processando}
                   aria-pressed={on}
-                  className={`flex min-w-0 flex-col items-start rounded-xl border p-1.5 min-[360px]:p-2 text-left transition-all sm:p-3 ${
+                  className={`flex min-w-0 flex-col items-start rounded-xl border p-1.5 text-left transition-[background-color,border-color,transform] active:scale-[0.98] min-[360px]:p-2 sm:p-3 ${
                     on ? 'border-tech/70 bg-tech/10 ring-1 ring-tech/40' : 'border-slate-800 bg-slate-900/60 hover:border-slate-600'
                   }`}
                 >
@@ -173,9 +179,9 @@ export default function SlideSimulator(_: SlideProps) {
                     <AnimatePresence>
                       {done && (
                         <motion.p
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          className="truncate font-mono text-xs text-slate-400"
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="font-mono text-xs text-slate-400 [overflow-wrap:anywhere]"
                         >
                           {valorDoPasso(i)}
                         </motion.p>
@@ -189,7 +195,7 @@ export default function SlideSimulator(_: SlideProps) {
         </motion.div>
 
         {/* Impressora + recibo */}
-        <motion.div variants={rise} className="flex flex-col">
+        <motion.div variants={rise} ref={impressora} className="flex flex-col">
           <div className="glass relative z-10 flex items-center justify-between !rounded-b-md px-5 py-3">
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-300">
               <Printer className="h-4 w-4" /> Impressora do caixa
@@ -234,7 +240,7 @@ export default function SlideSimulator(_: SlideProps) {
             <span className="num font-mono text-xs font-normal text-slate-400">({PREFEITURA.cnpj})</span>
           </p>
           {historico.length > 0 && (
-            <button onClick={limpar} className="flex items-center gap-1 text-xs text-slate-400 hover:text-white">
+            <button onClick={limpar} className="toque flex items-center gap-1 px-2 text-xs text-slate-400 hover:text-white">
               <RotateCcw className="h-3.5 w-3.5" /> Reiniciar simulação
             </button>
           )}
@@ -242,7 +248,7 @@ export default function SlideSimulator(_: SlideProps) {
         <div className="grid gap-3 sm:grid-cols-3">
           {porSecretaria.map(({ v, qtd, total }) => (
             <div key={v.id} className="rounded-xl border border-slate-800 bg-ink/50 p-3">
-              <p className="truncate text-xs text-slate-400">{v.secretaria}</p>
+              <p className="break-words text-xs text-slate-400">{v.secretaria}</p>
               <div className="mt-1 flex items-baseline justify-between">
                 <motion.span key={total} initial={{ scale: 1.15, color: '#10B981' }} animate={{ scale: 1, color: '#fff' }} className="num text-lg font-bold">
                   {brl(total)}

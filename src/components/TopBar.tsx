@@ -21,23 +21,25 @@ export function TopBar({ index, total, presenting, onTogglePresent }: Props) {
   return (
     <header className="fixed inset-x-0 top-0 z-40">
       {/* Barra de progresso */}
-      <div className="h-1 w-full bg-slate-800/60">
+      <div className="h-1 w-full overflow-hidden bg-slate-800/60">
         <motion.div
-          className="h-full bg-gradient-to-r from-tech to-ok"
+          className="h-full origin-left bg-gradient-to-r from-tech to-ok"
           initial={false}
-          animate={{ width: `${pct}%` }}
+          animate={{ scaleX: pct / 100 }}
           transition={{ type: 'spring', stiffness: 120, damping: 22 }}
         />
       </div>
 
-      {/* O documento fiscal viaja pela barra: cupom → ordem → NF-e 55 → fatura */}
-      <div className="pointer-events-none relative h-7" aria-hidden>
+      {/* O documento fiscal viaja pela barra: cupom → ordem → NF-e 55 → fatura.
+          O trilho anda pct% da tela e a etiqueta volta pct% da própria largura: só transform, sempre visível. */}
+      <div className="pointer-events-none relative h-7 overflow-hidden" aria-hidden>
         <motion.div
-          className="absolute top-1.5"
+          className="absolute inset-x-0 top-1.5"
           initial={false}
-          animate={{ left: `${pct}%`, x: `-${pct}%` }} // nunca sai da tela, em qualquer largura
+          animate={{ x: `${pct}%` }}
           transition={{ type: 'spring', stiffness: 110, damping: 20 }}
         >
+          <motion.div className="w-fit" initial={false} animate={{ x: `-${pct}%` }} transition={{ type: 'spring', stiffness: 110, damping: 20 }}>
           <div
             className={`flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors duration-500 ${DOC_TONE[doc.tone]}`}
           >
@@ -45,9 +47,9 @@ export function TopBar({ index, total, presenting, onTogglePresent }: Props) {
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={doc.label}
-                initial={{ opacity: 0, y: 6, filter: 'blur(3px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -6, filter: 'blur(3px)' }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 className="whitespace-nowrap"
               >
@@ -55,6 +57,7 @@ export function TopBar({ index, total, presenting, onTogglePresent }: Props) {
               </motion.span>
             </AnimatePresence>
           </div>
+          </motion.div>
         </motion.div>
       </div>
 
@@ -73,7 +76,7 @@ export function TopBar({ index, total, presenting, onTogglePresent }: Props) {
           </div>
           <button
             onClick={onTogglePresent}
-            className="btn-ghost h-11 min-w-11 shrink-0 !px-3 !py-2 text-xs sm:h-9"
+            className="btn-ghost min-w-11 shrink-0 !px-3 !py-2 text-xs"
             title="Modo Apresentação Tela Cheia (tecla F)"
           >
             <Maximize2 className="h-4 w-4" />

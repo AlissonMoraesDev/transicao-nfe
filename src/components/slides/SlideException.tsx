@@ -77,7 +77,7 @@ export default function SlideException(_: SlideProps) {
       />
 
       {/* Formas de organização */}
-      <motion.ul variants={stagger} className="grid gap-x-10 md:grid-cols-2">
+      <motion.ul variants={stagger} className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
         {FORMAS.map((f) => (
           <motion.li key={f.titulo} variants={rise} className="flex gap-4 border-t border-slate-800 py-4">
             <f.icon className="mt-1 h-5 w-5 shrink-0 text-emerald-300" />
@@ -90,13 +90,13 @@ export default function SlideException(_: SlideProps) {
       </motion.ul>
 
       {/* Cadastro que evita rejeição */}
-      <motion.div variants={rise} className="glass mt-5 p-5 sm:p-6">
+      <motion.div variants={rise} className="glass mt-5 p-4 sm:p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold">Cadastro que evita rejeição</h3>
             <p className="text-sm text-slate-400">Confira 3 dados do órgão antes da venda, para a NF-e não travar no caixa.</p>
           </div>
-          <div className="inline-flex rounded-xl border border-slate-800 bg-ink/60 p-1 text-xs font-semibold">
+          <div className="inline-flex max-w-full rounded-xl border border-slate-800 bg-ink/60 p-1 text-xs font-semibold">
             {(['ok', 'erro'] as const).map((c) => (
               <button
                 key={c}
@@ -106,7 +106,7 @@ export default function SlideException(_: SlideProps) {
                   setCenario(c)
                   setStatus('idle')
                 }}
-                className={`rounded-lg px-3 py-1.5 transition-colors ${
+                className={`toque rounded-lg px-3 py-1.5 ${
                   cenario === c ? (c === 'ok' ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200') : 'text-slate-400'
                 }`}
               >

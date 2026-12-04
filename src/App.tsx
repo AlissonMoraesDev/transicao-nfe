@@ -14,6 +14,7 @@ const SlideException = lazy(() => import('./components/slides/SlideException'))
 const SlideChecklist = lazy(() => import('./components/slides/SlideChecklist'))
 import { usePresentation } from './hooks/usePresentation'
 import { usePersistentState } from './hooks/usePersistentState'
+import { useDeviceCapabilities } from './hooks/useDeviceCapabilities'
 import { POSTO } from './data/content'
 
 const variants = {
@@ -25,6 +26,7 @@ const variants = {
 export default function App() {
   const [[index, dir], setPage] = useState<[number, number]>([0, 0])
   const pres = usePresentation()
+  const { touch: dedo } = useDeviceCapabilities()
   // ms = null mantém o aviso na tela até o próximo
   const [toast, setToast] = useState<{ msg: string; ms: number | null } | null>(null)
   useEffect(() => {
@@ -61,8 +63,17 @@ export default function App() {
     },
     [total],
   )
-  const next = useCallback(() => go(index + 1), [go, index])
-  const prev = useCallback(() => go(index - 1), [go, index])
+  // Passo relativo ao estado mais recente: toques repetidos não usam um índice velho nem passam dos limites.
+  const andar = useCallback(
+    (d: 1 | -1) =>
+      setPage(([cur]) => {
+        const n = Math.max(0, Math.min(total - 1, cur + d))
+        return n === cur ? [cur, 0] : [n, d]
+      }),
+    [total],
+  )
+  const next = useCallback(() => andar(1), [andar])
+  const prev = useCallback(() => andar(-1), [andar])
 
   // Navegação por teclado
   useEffect(() => {
@@ -102,7 +113,7 @@ export default function App() {
   // Escala tipográfica para projetor no modo apresentação
   useEffect(() => {
     const root = document.documentElement
-    root.style.fontSize = pres.presenting ? 'clamp(16px, 1.08vw, 24px)' : ''
+    root.style.fontSize = pres.presenting ? 'clamp(16px, 1.08vw, 42px)' : ''
     return () => {
       root.style.fontSize = ''
     }
@@ -113,28 +124,42 @@ export default function App() {
     if (!pres.presenting) return
     const id = window.setTimeout(() => {
       setToast({
-        msg:
-          pres.nativeFs || document.fullscreenElement
+        msg: dedo
+          ? 'Modo Apresentação · toque nas laterais ou deslize para navegar'
+          : pres.nativeFs || document.fullscreenElement
             ? 'Modo Apresentação · ← → para navegar · F ou Esc para sair'
             : 'Modo Apresentação imersivo · ← → para navegar · Esc para sair (F11 = tela cheia do navegador)',
         ms: 4000,
       })
     }, 250)
     return () => window.clearTimeout(id)
-  }, [pres.presenting, pres.nativeFs])
+  }, [pres.presenting, pres.nativeFs, dedo])
 
-  // Swipe em tablets/celulares
+  // Swipe em tablets/celulares: só troca de etapa quando o gesto é claramente horizontal
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onTouchStart = (e: React.TouchEvent) => {
-    // Um segundo dedo (pinça) ou o resumo aberto cancelam o gesto de troca de etapa
-    touch.current = e.touches.length === 1 && !summaryOpen ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+    // Um segundo dedo (pinça), o resumo aberto ou um campo de texto cancelam o gesto
+    const campo = (e.target as HTMLElement).closest('input, textarea, select')
+    touch.current =
+      e.touches.length === 1 && !summaryOpen && !campo ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
   }
   const onTouchEnd = (e: React.TouchEvent) => {
     if (!touch.current) return
     const dx = e.changedTouches[0].clientX - touch.current.x
     const dy = e.changedTouches[0].clientY - touch.current.y
     touch.current = null
-    if (Math.abs(dx) > 80 && Math.abs(dy) < 40) (dx < 0 ? next : prev)()
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) (dx < 0 ? next : prev)()
+  }
+
+  // Zonas de toque: 15% de cada borda. Sem camada por cima, então nada no centro (ou clicável) é bloqueado.
+  const onToqueLateral = (e: React.MouseEvent) => {
+    if (!dedo || summaryOpen) return
+    const alvo = e.target as HTMLElement
+    if (alvo.closest('button, a, input, label, select, textarea, summary, [role="tab"], [role="tablist"], [role="button"]')) return
+    if (window.getSelection()?.toString()) return
+    const x = e.clientX / window.innerWidth
+    if (x <= 0.15) prev()
+    else if (x >= 0.85) next()
   }
 
   // jsPDF é carregado sob demanda (fora do bundle inicial)
@@ -195,14 +220,14 @@ export default function App() {
 
   return (
     <div
-      className={`relative h-[100dvh] overflow-clip ${pres.presenting ? 'presenting' : ''} ${pres.idle ? 'idle' : ''}`}
+      className={`relative h-screen overflow-hidden supports-[height:100dvh]:h-[100dvh] supports-[overflow:clip]:overflow-clip ${pres.presenting ? 'presenting' : ''} ${pres.idle ? 'idle' : ''}`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => (touch.current = null)}
     >
-      {/* Fundo */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-tech/10 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-40 right-0 h-[420px] w-[620px] rounded-full bg-ok/[0.07] blur-[120px]" />
+      {/* Fundo: gradiente radial no lugar de blur, que pesa em celular */}
+      <div className="pointer-events-none absolute inset-x-0 -top-40 h-[520px] bg-[radial-gradient(closest-side,rgba(59,130,246,.12),transparent)]" />
+      <div className="pointer-events-none absolute -bottom-40 right-0 h-[420px] w-full max-w-[620px] bg-[radial-gradient(closest-side,rgba(16,185,129,.08),transparent)]" />
 
       <TopBar
         index={index}
@@ -220,7 +245,9 @@ export default function App() {
             initial="enter"
             animate="center"
             exit="exit"
-            className={`scroll-slim absolute inset-0 overflow-y-auto overflow-x-hidden ${
+            onClick={onToqueLateral}
+            transformTemplate={(_, t) => `translateZ(0) ${t === 'none' ? '' : t}`}
+            className={`scroll-slim overscroll-contain absolute inset-0 overflow-y-auto overflow-x-hidden ${
               pres.presenting ? 'pb-24 pt-10' : 'borda-suave pb-8 pt-3'
             }`}
             aria-label={`Etapa ${index + 1} de ${total}: ${SLIDES[index].titulo}`}

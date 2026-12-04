@@ -20,10 +20,12 @@
 
 @layer components {
   .glass { @apply bg-slate-900/70 backdrop-blur-md border border-slate-800 rounded-2xl; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-tech/70 disabled:opacity-50; }
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold transition-[color,background-color,border-color,transform] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-tech/70 disabled:opacity-50; }
   .btn-primary { @apply btn bg-ok text-ink hover:bg-emerald-400; }
   .btn-ghost { @apply btn border border-slate-700 bg-slate-900/60 text-slate-200 hover:bg-slate-800; }
   .num { font-variant-numeric: tabular-nums; }
+  /* Área de toque confortável e resposta imediata para controles que não são .btn */
+  .toque { @apply min-h-11 min-w-11 transition-[color,background-color,transform] active:scale-[0.98]; }
   /* Área da etapa: começa abaixo do cabeçalho e termina acima do menu, para nada ficar coberto. */
   .palco { position: absolute; left: 0; right: 0; top: 5.25rem; bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
   .presenting .palco { top: 0; bottom: 0; }
@@ -39,6 +41,16 @@
   .palco { top: 2.25rem; bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
 
+/* Celular: a barra de navegação ocupa a largura toda, rente à borda inferior. */
+@media (max-width: 767px) {
+  .palco { bottom: calc(4.125rem + max(0.5rem, env(safe-area-inset-bottom)) - 0.125rem); }
+  .presenting .palco { bottom: 0; }
+}
+
+/* Telas acima de Full HD (2K, 4K, TV): tudo escala junto, já que a interface é medida em rem. */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  html { font-size: min(calc(100vw / 120), calc(100vh / 62)); }
+}
 
 .scroll-slim::-webkit-scrollbar { width: 8px; }
 .scroll-slim::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; }
@@ -50,10 +62,11 @@
 #print-area { display: none; }
 @media print {
   @page { size: A4; margin: 14mm; }
-  html, body { background: #fff !important; }
-  body * { visibility: hidden !important; }
-  #print-area, #print-area * { visibility: visible !important; }
-  #print-area { display: block !important; position: absolute; inset: 0; }
+  html, body { height: auto !important; background: #fff !important; }
+  /* display:none (e não visibility) para o app não gerar páginas em branco no celular */
+  body > :not(#print-area) { display: none !important; }
+  #print-area { display: block !important; }
+  #print-area p, #print-area li, #print-area h1, #print-area h2 { color: #000 !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

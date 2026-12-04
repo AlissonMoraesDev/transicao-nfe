@@ -25,7 +25,7 @@ export function SlideHeader({ titulo, sub }: { titulo: React.ReactNode; sub?: Re
     <motion.div variants={stagger} className="cabecalho mb-7 max-w-3xl">
       <motion.h2
         variants={tituloReveal}
-        className="text-3xl font-extrabold !leading-[1.16] sm:text-4xl lg:text-[2.75rem]"
+        className="break-words text-2xl font-extrabold !leading-[1.16] sm:text-4xl lg:text-[2.75rem]"
       >
         {titulo}
       </motion.h2>

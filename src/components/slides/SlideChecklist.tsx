@@ -49,7 +49,7 @@ export default function SlideChecklist({
                 <button
                   onClick={() => toggle(c.id)}
                   aria-pressed={on}
-                  className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-colors ${
+                  className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-[background-color,border-color,transform] active:scale-[0.98] ${
                     on ? 'border-emerald-500/40 bg-emerald-500/[0.07]' : 'border-slate-800 bg-slate-900/70 hover:border-slate-600'
                   }`}
                 >
@@ -82,11 +82,16 @@ export default function SlideChecklist({
         {/* Painel de prontidão */}
         <motion.aside variants={rise} className="glass flex flex-col p-5">
           <p className={`text-sm font-semibold ${pct === 100 ? 'text-emerald-300' : 'text-slate-300'}`}>{pct === 100 ? 'Pronto para 14/12/2026' : 'Prontidão para 14/12/2026'}</p>
-          <motion.div
-            className="relative mx-auto my-4 h-36 w-36 rounded-full"
-            animate={pct === 100 ? { boxShadow: ['0 0 0 0 rgba(16,185,129,.45)', '0 0 0 22px rgba(16,185,129,0)'] } : { boxShadow: '0 0 0 0 rgba(16,185,129,0)' }}
-            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <div className="relative mx-auto my-4 h-36 w-36 rounded-full">
+            {pct === 100 && (
+              <motion.span
+                aria-hidden
+                className="absolute inset-0 rounded-full border-4 border-ok"
+                initial={{ scale: 1, opacity: 0.6 }}
+                animate={{ scale: 1.3, opacity: 0 }}
+                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              />
+            )}
             <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90">
               <circle cx="55" cy="55" r={R} fill="none" stroke="#1e293b" strokeWidth="10" />
               <motion.circle
@@ -111,7 +116,7 @@ export default function SlideChecklist({
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
           {n === 0 && (
             <p className="mb-3 text-center text-xs leading-relaxed text-slate-400">
               Nenhuma etapa concluída ainda. Toque em uma etapa para marcá-la.
@@ -119,9 +124,9 @@ export default function SlideChecklist({
           )}
           <div className="mb-4 h-2 overflow-hidden rounded-full bg-slate-800">
             <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-tech to-ok"
+              className="h-full w-full origin-left bg-gradient-to-r from-tech to-ok"
               initial={false}
-              animate={{ width: `${pct}%` }}
+              animate={{ scaleX: pct / 100 }}
             />
           </div>
 
@@ -134,7 +139,7 @@ export default function SlideChecklist({
             autoComplete="off"
             value={cliente}
             onChange={(e) => setCliente(e.target.value)}
-            className="mb-3 mt-1 rounded-lg border border-slate-700 bg-ink/70 px-3 py-2 text-sm text-white focus:border-tech"
+            className="mb-3 mt-1 rounded-lg border border-slate-700 bg-ink/70 px-3 py-2 text-base text-white focus:border-tech min-h-11 sm:text-sm"
           />
           <label className="text-xs text-slate-400" htmlFor="consultor">
             Consultor responsável
@@ -147,7 +152,7 @@ export default function SlideChecklist({
               autoComplete="off"
               value={consultor}
               onChange={(e) => setConsultor(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-ink/70 py-2 pl-9 pr-3 text-sm text-white focus:border-tech"
+              className="w-full rounded-lg border border-slate-700 bg-ink/70 min-h-11 py-2 pl-9 pr-3 text-base text-white focus:border-tech sm:text-sm"
             />
           </div>
 
@@ -159,7 +164,7 @@ export default function SlideChecklist({
               <FileDown className="h-4 w-4" /> Baixar plano em PDF
             </button>
             {n > 0 && (
-              <button onClick={() => setFeitos({})} className="flex w-full items-center justify-center gap-1 pt-1 text-xs text-slate-400 hover:text-slate-300">
+              <button onClick={() => setFeitos({})} className="toque flex w-full items-center justify-center gap-1 text-xs text-slate-400 hover:text-slate-300">
                 <RotateCcw className="h-3 w-3" /> Desmarcar todas as etapas
               </button>
             )}

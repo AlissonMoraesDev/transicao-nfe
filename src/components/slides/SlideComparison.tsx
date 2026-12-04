@@ -99,7 +99,7 @@ export default function SlideComparison(_: SlideProps) {
               aria-controls="painel-comparativo"
               tabIndex={modo === k ? 0 : -1}
               onClick={() => setModo(k)}
-              className={`relative rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors sm:px-5 sm:text-sm ${
+              className={`relative min-h-11 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors sm:px-5 sm:text-sm ${
                 modo === k ? 'text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -139,7 +139,7 @@ export default function SlideComparison(_: SlideProps) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.35 }}
-            className="relative grid items-center gap-2 md:grid-cols-[1fr_72px_1fr_72px_1fr] md:gap-0"
+            className="relative mx-auto grid max-w-xl grid-cols-1 items-center gap-2 lg:max-w-none lg:grid-cols-[1fr_72px_1fr_72px_1fr] lg:gap-0"
           >
             {ETAPAS[modo].map((e, i) => (
               <Etapa key={e.titulo} etapa={e} i={i} antes={antes} last={i === 2} tone={tone} />
@@ -215,16 +215,18 @@ export default function SlideComparison(_: SlideProps) {
               onClick={() => setAberto((v) => !v)}
               aria-expanded={aberto}
               aria-controls="tres-problemas"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 px-3 py-1.5 text-sm font-semibold text-amber-100 transition-colors hover:bg-amber-500/10"
+              className="toque mt-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 px-3 py-1.5 text-sm font-semibold text-amber-100 transition-colors hover:bg-amber-500/10"
             >
               {aberto ? 'Ocultar os três problemas' : 'Ver os três problemas'}
               <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${aberto ? 'rotate-180' : ''}`} />
             </button>
-            <div
+            <motion.div
               id="tres-problemas"
-              className={`grid transition-[grid-template-rows] duration-300 ease-out ${aberto ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+              hidden={!aberto}
+              initial={false}
+              animate={aberto ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
             >
-            <div className={`min-h-0 overflow-hidden transition-[visibility] duration-300 ${aberto ? 'visible' : 'invisible'}`} aria-hidden={!aberto}>
             <ul className="mt-5 grid gap-5 md:grid-cols-3 md:gap-0 md:divide-x md:divide-amber-500/20">
               {[
                 {
@@ -250,8 +252,7 @@ export default function SlideComparison(_: SlideProps) {
                 </li>
               ))}
             </ul>
-            </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </motion.div>
@@ -351,10 +352,10 @@ function Etapa({
 
       {!last && (
         <>
-          <div className="hidden px-2 md:block">
+          <div className="hidden px-2 lg:block">
             <FlowConnector tone={tone} blocked={antes && i === 1} />
           </div>
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <FlowConnector tone={tone} vertical blocked={antes && i === 1} />
           </div>
         </>

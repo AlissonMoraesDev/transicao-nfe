@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, ClipboardCheck, FileCheck2, Layers3, Maximize2 } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, FileCheck2, Layers3, Maximize2, MoveHorizontal, Pointer } from 'lucide-react'
 import { rise, stagger } from '../ui'
 import { VIGENCIA } from '../../data/content'
+import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 import type { SlideProps } from './registry'
 
 const PILARES = [
@@ -32,6 +33,7 @@ function diasAte(d: Date) {
 }
 
 export default function SlideHero({ next, onPresent, presenting }: SlideProps) {
+  const { touch } = useDeviceCapabilities()
   const dias = diasAte(VIGENCIA)
   const contagem =
     dias > 1 ? `Faltam ${dias} dias` : dias === 1 ? 'Falta 1 dia' : dias === 0 ? 'Entra em vigor hoje' : 'Regra em vigor'
@@ -78,11 +80,17 @@ export default function SlideHero({ next, onPresent, presenting }: SlideProps) {
             <Maximize2 className="h-5 w-5" /> Apresentar em tela cheia
           </button>
         )}
-        <p className="text-sm text-slate-400 lg:hidden">Deslize para o lado para navegar</p>
-        <p className="hidden text-sm text-slate-400 lg:block">
-          Dica: use <kbd>←</kbd>{' '}
-          <kbd>→</kbd> para navegar
-        </p>
+        {touch ? (
+          <p className="flex items-center gap-2 text-sm text-slate-400">
+            <Pointer aria-hidden className="h-4 w-4 shrink-0" />
+            <MoveHorizontal aria-hidden className="h-4 w-4 shrink-0" />
+            Toque nas laterais ou deslize para navegar
+          </p>
+        ) : (
+          <p className="text-sm text-slate-400">
+            Use as setas <kbd>←</kbd> <kbd>→</kbd> do teclado para navegar
+          </p>
+        )}
       </motion.div>
 
       <motion.div variants={stagger} className="mt-8 grid gap-4 md:grid-cols-3">

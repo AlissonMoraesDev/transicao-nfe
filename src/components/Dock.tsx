@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronUp, Maximize2, Minimize2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useDeviceCapabilities } from '../hooks/useDeviceCapabilities'
 import { SLIDES } from './slides/registry'
 
 type Props = {
@@ -12,7 +14,84 @@ type Props = {
   visible: boolean
 }
 
-export function Dock({ index, go, prev, next, presenting, onTogglePresent, visible }: Props) {
+export function Dock(props: Props) {
+  const { mobile } = useDeviceCapabilities()
+  return mobile ? <BarraMovel {...props} /> : <DockAmplo {...props} />
+}
+
+/** Celular: barra de polegar com Anterior, posição (abre a lista de etapas) e Próximo. */
+function BarraMovel({ index, go, prev, next, visible }: Props) {
+  const [lista, setLista] = useState(false)
+  const total = SLIDES.length
+
+  useEffect(() => setLista(false), [index])
+  useEffect(() => {
+    if (!lista) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setLista(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lista])
+
+  const botao =
+    'flex min-h-12 items-center justify-center gap-1 rounded-xl px-1 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] disabled:opacity-30'
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.nav
+          aria-label="Navegação da apresentação"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-ink/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
+        >
+          {lista && (
+            <>
+              <button aria-label="Fechar lista de etapas" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setLista(false)} />
+              <ol id="lista-etapas" className="absolute inset-x-2 bottom-full mb-2 max-h-[60dvh] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl">
+                {SLIDES.map((s, i) => (
+                  <li key={s.id}>
+                    <button
+                      onClick={() => {
+                        go(i)
+                        setLista(false)
+                      }}
+                      aria-current={i === index ? 'step' : undefined}
+                      className={`${botao} w-full !justify-start gap-3 !px-3 text-left ${i === index ? 'bg-tech/20 text-white' : 'text-slate-300'}`}
+                    >
+                      <s.icon className="h-4 w-4 shrink-0" />
+                      {i + 1}. {s.curto}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          <div className="grid grid-cols-[1fr_auto_1fr] gap-1.5 min-[360px]:gap-2">
+            <button onClick={prev} disabled={index === 0} className={`${botao} border border-slate-700 bg-slate-900 text-slate-100`}>
+              <ChevronLeft className="h-5 w-5 shrink-0" /> Anterior
+            </button>
+            <button
+              onClick={() => setLista((v) => !v)}
+              aria-expanded={lista}
+              aria-controls="lista-etapas"
+              className={`${botao} num whitespace-nowrap text-xs text-slate-300`}
+            >
+              Etapa {index + 1} de {total}
+              <ChevronUp className={`h-3.5 w-3.5 transition-transform ${lista ? 'rotate-180' : ''}`} />
+            </button>
+            <button onClick={next} disabled={index === total - 1} className={`${botao} bg-ok text-ink`}>
+              Próximo <ChevronRight className="h-5 w-5 shrink-0" />
+            </button>
+          </div>
+        </motion.nav>
+      )}
+    </AnimatePresence>
+  )
+}
+
+function DockAmplo({ index, go, prev, next, presenting, onTogglePresent, visible }: Props) {
   return (
     <AnimatePresence>
       {visible && (
@@ -38,7 +117,7 @@ export function Dock({ index, go, prev, next, presenting, onTogglePresent, visib
                 key={s.id}
                 onClick={() => go(i)}
                 aria-current={active ? 'step' : undefined}
-                className="group relative grid h-11 w-[min(2.75rem,calc((100vw-1.5rem)/8))] place-items-center rounded-xl text-slate-400 transition-colors hover:text-white sm:w-11"
+                className="group relative grid h-11 w-11 place-items-center rounded-xl text-slate-400 transition-[color,transform] hover:text-white active:scale-95"
               >
                 {active && (
                   <motion.span
@@ -47,7 +126,7 @@ export function Dock({ index, go, prev, next, presenting, onTogglePresent, visib
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
-                <Icon className={`relative h-[18px] w-[18px] ${active ? 'text-white' : ''}`} />
+                <Icon className={`relative h-[1.125rem] w-[1.125rem] ${active ? 'text-white' : ''}`} />
                 <span className="sr-only">
                   Etapa {i + 1}: {s.titulo}
                 </span>
@@ -64,11 +143,10 @@ export function Dock({ index, go, prev, next, presenting, onTogglePresent, visib
             <ChevronRight className="h-5 w-5" />
           </DockBtn>
           <DockBtn
-            className="hidden sm:grid" // no celular o botão do topo já faz isso
             label={presenting ? 'Sair da tela cheia (Esc)' : 'Tela cheia (F)'}
             onClick={onTogglePresent}
           >
-            {presenting ? <Minimize2 className="h-[18px] w-[18px]" /> : <Maximize2 className="h-[18px] w-[18px]" />}
+            {presenting ? <Minimize2 className="h-[1.125rem] w-[1.125rem]" /> : <Maximize2 className="h-[1.125rem] w-[1.125rem]" />}
           </DockBtn>
         </motion.nav>
       )}
@@ -95,7 +173,7 @@ function DockBtn({
       disabled={disabled}
       aria-label={label}
       title={label}
-      className={`${className} h-11 w-[min(2.75rem,calc((100vw-1.5rem)/8))] place-items-center rounded-xl text-slate-300 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent sm:w-11`}
+      className={`${className} h-11 w-11 place-items-center rounded-xl text-slate-300 transition-[color,background-color,transform] hover:bg-slate-800 hover:text-white active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent`}
     >
       {children}
     </button>

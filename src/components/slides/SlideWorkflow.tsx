@@ -60,14 +60,24 @@ export default function SlideWorkflow(_: SlideProps) {
 
       {/* Timeline */}
       <motion.div variants={rise} className="relative mb-6">
-        <div className="absolute left-[16.6%] right-[16.6%] top-6 hidden h-0.5 bg-slate-800 sm:block" />
-        <motion.div
-          className="absolute left-[16.6%] top-6 hidden h-0.5 bg-gradient-to-r from-tech to-ok sm:block"
-          initial={false}
-          animate={{ width: `${(ativo / 2) * 66.8}%` }}
-          transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-        />
-        <div className="relative grid grid-cols-3 gap-2">
+        {/* Linha de progresso: vertical no celular, horizontal a partir de md */}
+        <div className="absolute bottom-8 left-[23px] top-8 w-0.5 bg-slate-800 md:hidden">
+          <motion.div
+            className="h-full w-full origin-top bg-gradient-to-b from-tech to-ok"
+            initial={false}
+            animate={{ scaleY: ativo / 2 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+          />
+        </div>
+        <div className="absolute left-[16.6%] right-[16.6%] top-6 hidden h-0.5 bg-slate-800 md:block">
+          <motion.div
+            className="h-full w-full origin-left bg-gradient-to-r from-tech to-ok"
+            initial={false}
+            animate={{ scaleX: ativo / 2 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+          />
+        </div>
+        <div className="relative flex flex-col gap-1 md:grid md:grid-cols-3 md:gap-2">
           {PASSOS.map((p, i) => {
             const on = i === ativo
             const passed = i < ativo
@@ -79,22 +89,25 @@ export default function SlideWorkflow(_: SlideProps) {
                 }}
                 aria-current={on ? 'step' : undefined}
                 onClick={() => setAtivo(i)}
-                className="group flex flex-col items-center text-center">
+                className="group flex min-h-16 flex-row items-center gap-4 text-left transition-transform active:scale-[0.98] md:flex-col md:gap-0 md:text-center"
+              >
                 <motion.span
                   animate={{ scale: on ? 1.08 : 1 }}
-                  className={`relative grid h-12 w-12 place-items-center rounded-2xl border-2 transition-colors ${
+                  className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 transition-colors ${
                     on
-                      ? 'border-ok bg-ok/15 text-emerald-300 shadow-[0_0_30px_-6px_rgba(16,185,129,.7)]'
+                      ? 'border-ok bg-[#0d2a27] text-emerald-300 shadow-[0_0_30px_-6px_rgba(16,185,129,.7)]'
                       : passed
-                        ? 'border-tech bg-tech/15 text-sky-300'
+                        ? 'border-tech bg-[#12213f] text-sky-300'
                         : 'border-slate-700 bg-slate-900 text-slate-400 group-hover:border-slate-500'
                   }`}
                 >
                   <p.icon className="h-5 w-5" />
                 </motion.span>
-                <span className="num mt-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Passo {i + 1}</span>
+                <span className="flex flex-col md:items-center">
+                <span className="num text-xs font-semibold uppercase tracking-wider text-slate-400 md:mt-2">Passo {i + 1}</span>
                 <span className={`text-sm font-bold sm:text-base ${on ? 'text-white' : 'text-slate-400'}`}>{p.titulo}</span>
-                <span className="hidden text-xs text-slate-400 sm:block">{p.local}</span>
+                <span className="text-xs text-slate-400">{p.local}</span>
+                </span>
               </button>
             )
           })}
@@ -110,7 +123,7 @@ export default function SlideWorkflow(_: SlideProps) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
             transition={{ duration: 0.3 }}
-            className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_1.1fr]"
+            className="grid grid-cols-[minmax(0,1fr)] gap-6 p-4 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
           >
             <div>
               <h3 className="text-2xl font-bold">{PASSOS[ativo].titulo}</h3>
