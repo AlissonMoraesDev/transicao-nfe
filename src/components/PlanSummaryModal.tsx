@@ -130,7 +130,7 @@ function PlanoDocumento({
       <div className="flex items-start justify-between border-b-2 border-emerald-600 pb-3">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
           {DATABIT.nome} ·{' '}
-          <a href={DATABIT.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 normal-case tracking-normal underline">
+          <a href={DATABIT.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center normal-case tracking-normal underline">
             {DATABIT.dominio}
           </a>
         </p>

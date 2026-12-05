@@ -44,12 +44,12 @@ function BarraMovel({ index, go, prev, next, visible }: Props) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.25)] backdrop-blur-xl px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/90 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.25)] backdrop-blur-xl px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
         >
           {lista && (
             <>
               <button aria-label="Fechar lista de etapas" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setLista(false)} />
-              <ol id="lista-etapas" className="absolute inset-x-2 bottom-full mb-2 max-h-[60dvh] overflow-y-auto rounded-2xl border border-slate-300 bg-white p-1.5 shadow-2xl">
+              <ol id="lista-etapas" className="space-y-2 absolute inset-x-2 bottom-full mb-2 max-h-[60dvh] overflow-y-auto rounded-2xl border border-slate-300 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl">
                 {SLIDES.map((s, i) => (
                   <li key={s.id}>
                     <button
@@ -68,7 +68,7 @@ function BarraMovel({ index, go, prev, next, visible }: Props) {
               </ol>
             </>
           )}
-          <div className="grid grid-cols-[1fr_auto_1fr] gap-1.5 min-[360px]:gap-2">
+          <div className="grid grid-cols-[1fr_auto_1fr] gap-2">
             <button onClick={prev} disabled={index === 0} className={`${botao} border border-slate-300 bg-white text-slate-800`}>
               <ChevronLeft className="h-5 w-5 shrink-0" /> Anterior
             </button>
@@ -101,13 +101,13 @@ function DockAmplo({ index, go, prev, next, presenting, onTogglePresent, visible
           animate={{ opacity: 1, y: 0, x: '-50%' }}
           exit={{ opacity: 0, y: 24, x: '-50%' }}
           transition={{ duration: 0.3 }}
-          className="glass fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex items-center gap-0.5 !rounded-2xl p-1 sm:gap-1 sm:p-1.5 !bg-white/95 backdrop-blur-xl !shadow-lg !shadow-slate-900/10"
+          className="glass fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex items-center gap-2 !rounded-2xl p-1.5 !bg-white/90 backdrop-blur-xl !shadow-xl !shadow-slate-900/10"
         >
           <DockBtn label="Anterior (←)" onClick={prev} disabled={index === 0}>
             <ChevronLeft className="h-5 w-5" />
           </DockBtn>
 
-          <div className="mx-1 hidden h-6 w-px bg-slate-100 sm:block" />
+          <div className="hidden h-6 w-px bg-slate-100 sm:block" />
 
           {SLIDES.map((s, i) => {
             const Icon = s.icon
@@ -137,7 +137,7 @@ function DockAmplo({ index, go, prev, next, presenting, onTogglePresent, visible
             )
           })}
 
-          <div className="mx-1 hidden h-6 w-px bg-slate-100 sm:block" />
+          <div className="hidden h-6 w-px bg-slate-100 sm:block" />
 
           <DockBtn label="Próxima (→)" onClick={next} disabled={index === SLIDES.length - 1}>
             <ChevronRight className="h-5 w-5" />

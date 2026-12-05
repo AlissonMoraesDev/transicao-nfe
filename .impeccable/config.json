@@ -1,0 +1,83 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-04T22:25:34.277Z",
+        "reason": "User asked for Inter as body font in the landing brief"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-04T22:25:34.295Z",
+        "reason": "Existing brand heading font, requested in the landing brief"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "dist-landing/**",
+          "src/landing/landing.css"
+        ],
+        "createdAt": "2026-12-04T22:25:34.314Z",
+        "reason": "User brief explicitly asks for a subtle gradient on the landing H1"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "dist-landing/**",
+          "src/landing/**"
+        ],
+        "createdAt": "2026-12-04T22:25:34.331Z",
+        "reason": "User brief explicitly asks for the dual marquee; has pause button, hover pause and reduced-motion stop"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "dist-landing/**"
+        ],
+        "createdAt": "2026-12-04T22:25:34.350Z",
+        "reason": "Agent: false positive on minified bundle, unrelated utility classes share one line"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "ferramentas/index.html",
+          "ferramentas/qr-code-wifi/index.html"
+        ],
+        "createdAt": "2026-12-05T00:35:48.110Z",
+        "reason": "Agent: false positive; static HTML scan misses sizes set via CSS apply. Rendered h1 is 36/48px over 18px body, and detect on the dev URLs is clean"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "ferramentas/**/*.html"
+        ],
+        "createdAt": "2026-12-05T01:26:36.116Z",
+        "reason": "Agent: false positive; static scan cannot see sizes set via CSS apply. Rendered h1 36/48px over 18px body; detect on dev URLs does not report it"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-05T01:26:53.307Z",
+        "reason": "Agent: e-mail signature HTML must use an e-mail-safe font; webfonts do not load in mail clients"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "dist-landing/**"
+        ],
+        "createdAt": "2026-12-05T12:55:17.055Z",
+        "reason": "Agent: false positive on minified bundle; flagged files only have square border-b-2 table/header rules, rounded classes belong to other elements on the same line"
+      }
+    ]
+  }
+}

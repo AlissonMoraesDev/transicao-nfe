@@ -140,7 +140,7 @@ export default function SlideChecklist({
             autoComplete="off"
             value={cliente}
             onChange={(e) => setCliente(e.target.value)}
-            className="mb-3 mt-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-tech min-h-11 sm:text-sm"
+            className="mb-3 mt-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 min-h-11 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
           />
           <label className="text-xs text-slate-500" htmlFor="consultor">
             Consultor responsável
@@ -153,7 +153,7 @@ export default function SlideChecklist({
               autoComplete="off"
               value={consultor}
               onChange={(e) => setConsultor(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white min-h-11 py-2 pl-9 pr-3 text-base text-slate-900 focus:border-tech sm:text-sm"
+              className="w-full rounded-lg border border-slate-300 bg-white min-h-11 py-2 pl-9 pr-3 text-base text-slate-900 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
             />
           </div>
 

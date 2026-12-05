@@ -12,7 +12,8 @@
   h1, h2, h3 { @apply text-slate-900; letter-spacing: -0.02em; }
   h1, h2 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
-  body { line-height: 1.6; font-feature-settings: 'ss01', 'kern'; }
+  body { line-height: 1.6; font-feature-settings: 'kern'; }
+  :where(a, button, summary):active { scale: 0.98; }
   kbd { @apply rounded border border-slate-300 bg-white px-1.5 font-sans text-[0.8em] text-slate-600; }
   :focus-visible { outline: 2px solid rgb(37 99 235); outline-offset: 2px; }
   * { scrollbar-color: #cbd5e1 transparent; }

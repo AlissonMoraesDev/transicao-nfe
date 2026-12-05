@@ -5,6 +5,9 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   build: {
-    rollupOptions: { output: { manualChunks: { motion: ['framer-motion'] } } },
+    rollupOptions: {
+      input: { main: 'index.html', landing: 'landing.html' },
+      output: { manualChunks: { motion: ['framer-motion'] } },
+    },
   },
 })

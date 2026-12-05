@@ -6,3 +6,4 @@ dist/
 *.log
 .impeccable/config.local.json
 .impeccable/hook.cache.json
+dist-landing

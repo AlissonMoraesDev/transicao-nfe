@@ -1,0 +1,26 @@
+/* Reserva a altura do que o React monta, para o texto estático não saltar */
+#topo { display: flow-root; min-height: 5rem; } /* flow-root: a margem da cápsula não empurra o corpo */
+/* Reserva uma tela: o texto estático começa abaixo da dobra enquanto a ferramenta carrega */
+#ferramenta { min-height: 100vh; }
+.selo { @apply mt-4 flex max-w-xl items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900; }
+[data-categoria][hidden], [data-item][hidden], .estrela[hidden] { display: none; }
+.estrela { @apply absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-xl leading-none text-slate-500 transition-colors hover:border-blue-300 aria-pressed:border-amber-300 aria-pressed:bg-amber-50 aria-pressed:text-amber-600; }
+
+.titulo-pagina { @apply text-4xl sm:text-5xl; }
+/* Fundo quadriculado que indica transparência na prévia do QR solto */
+.xadrez { background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 0 / 20px 20px; }
+.texto h2 { @apply mt-12 text-2xl sm:text-3xl; }
+.texto h3, .texto summary { @apply text-lg font-bold text-slate-900; }
+.texto p, .texto ul { @apply mt-3 max-w-[70ch]; }
+.texto ul { @apply list-disc space-y-1.5 pl-5; }
+.texto details { @apply max-w-3xl border-b border-slate-200; }
+.texto summary { @apply flex min-h-14 cursor-pointer items-center py-2; }
+.texto details p { @apply mb-4 mt-0; }
+.trilha a { @apply inline-flex min-h-11 items-center underline underline-offset-2; }
+
+@media print {
+  #print-area img { display: block; width: 100%; height: auto; }
+}
+/* Folhas de recibo e contrato */
+.folha p { text-wrap: pretty; }
+@media print { #print-area .folha { font-size: 11pt; } }

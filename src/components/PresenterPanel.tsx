@@ -79,7 +79,7 @@ export default function PresenterPanel({ estado, index, timer, expandido, setExp
                   </button>
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2">
                 <span role="timer" aria-label="Tempo de reunião" className="num mr-2 font-mono text-2xl font-semibold text-slate-900">
                   {timer.tempo}
                 </span>

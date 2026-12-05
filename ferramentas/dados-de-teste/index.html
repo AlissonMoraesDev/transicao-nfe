@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- Gerado por scripts/gerar-ferramentas.mjs: edite o catálogo, não este arquivo. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F8FAFC" />
+    <title>Gerador e Validador de CPF e CNPJ para Testes + Busca CEP | DataBIT</title>
+    <meta name="description" content="Gere CPF, CNPJ (inclusive alfanumérico) e placa Mercosul para homologar software, valide dígitos e consulte CEP." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://databitsistemas.com.br/ferramentas/dados-de-teste/" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DataBIT Sistemas" />
+    <meta property="og:title" content="Gerador e Validador de CPF e CNPJ para Testes + Busca CEP" />
+    <meta property="og:description" content="Gere CPF, CNPJ (inclusive alfanumérico) e placa Mercosul para homologar software, valide dígitos e consulte CEP." />
+    <meta property="og:url" content="https://databitsistemas.com.br/ferramentas/dados-de-teste/" />
+    <meta property="og:image" content="https://databitsistemas.com.br/og-databit.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Dados de Teste & CEP",
+      "url": "https://databitsistemas.com.br/ferramentas/dados-de-teste/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Navegador",
+      "inLanguage": "pt-BR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BRL"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "DataBIT Sistemas",
+        "url": "https://databitsistemas.com.br"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Os documentos gerados existem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "São números sorteados com dígitos verificadores corretos. Podem coincidir por acaso com um real, por isso use só em testes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que é o CNPJ alfanumérico?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Formato da Receita Federal em que as doze primeiras posições aceitam letras, previsto para novas inscrições a partir de julho de 2026."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "De onde vem o endereço?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Do serviço público viacep.com.br, que recebe o CEP consultado."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://databitsistemas.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Ferramentas",
+          "item": "https://databitsistemas.com.br/ferramentas/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Dados de Teste & CEP",
+          "item": "https://databitsistemas.com.br/ferramentas/dados-de-teste/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/src/assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body data-ferramenta="dev">
+    <div id="topo"></div>
+    <main>
+      <div class="faixa pb-8 pt-6">
+        <nav aria-label="Você está em" class="trilha text-sm"><a href="../">Ferramentas</a> / Dados de Teste &amp; CEP</nav>
+        <h1 class="titulo-pagina mt-3">Dados de Teste &amp; CEP</h1>
+        <p class="mt-4 max-w-[65ch] text-lg">Dados matemáticos para testar sistemas, validação e consulta de CEP.</p>
+        <p class="selo"><span aria-hidden="true">🔒</span> Geração e validação acontecem no navegador. Só a busca de CEP consulta o serviço externo ViaCEP.</p>
+        <noscript><p class="mt-4 font-semibold">Ative o JavaScript para usar a ferramenta.</p></noscript>
+      </div>
+      <div id="ferramenta"></div>
+      <article class="texto faixa pb-16 pt-6">
+        <h2>Boas práticas</h2>
+        <h3 class="mt-6">Só em homologação</h3>
+        <p>Não use dados sorteados em cadastros reais.</p>
+        <h3 class="mt-6">Valide no servidor também</h3>
+        <p>A checagem na tela não basta.</p>
+        <h3 class="mt-6">Prepare o CNPJ com letras</h3>
+        <p>Campos numéricos precisam aceitar o formato alfanumérico.</p>
+        <div id="convite" class="mt-8 min-h-72 max-w-3xl sm:min-h-64" data-titulo="Precisa de um sistema com validações bem feitas?" data-mensagem="Olá! Usei as ferramentas de desenvolvimento da DataBIT e quero falar sobre um sistema."></div>
+        <h2>Perguntas frequentes</h2>
+        <details>
+          <summary>Os documentos gerados existem?</summary>
+          <p>São números sorteados com dígitos verificadores corretos. Podem coincidir por acaso com um real, por isso use só em testes.</p>
+        </details>
+        <details>
+          <summary>O que é o CNPJ alfanumérico?</summary>
+          <p>Formato da Receita Federal em que as doze primeiras posições aceitam letras, previsto para novas inscrições a partir de julho de 2026.</p>
+        </details>
+        <details>
+          <summary>De onde vem o endereço?</summary>
+          <p>Do serviço público viacep.com.br, que recebe o CEP consultado.</p>
+        </details>
+      </article>
+    </main>
+    <div id="rodape"></div>
+    <script type="module" src="/src/ferramentas/main.tsx"></script>
+  </body>
+</html>

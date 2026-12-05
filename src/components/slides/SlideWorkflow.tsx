@@ -65,7 +65,7 @@ export default function SlideWorkflow({ segmento, setSegmento, go }: SlideProps)
         <div className="absolute left-[16.6%] right-[16.6%] top-6 hidden h-0.5 bg-slate-200 md:block">
           <motion.div className="h-full w-full origin-left bg-blue-600" initial={false} animate={{ scaleX: ativo / 2 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }} />
         </div>
-        <div className="relative flex flex-col gap-1 md:grid md:grid-cols-3 md:gap-2">
+        <div className="relative flex flex-col gap-2 md:grid md:grid-cols-3 md:gap-2">
           {MOMENTOS.map((p, i) => {
             const on = i === ativo
             return (

@@ -84,7 +84,7 @@ export default function SlideException(_: SlideProps) {
             <h3 className="text-lg font-bold">Prevenção de rejeição</h3>
             <p className="text-sm text-slate-500">Valide 3 dados do cliente antes da venda, para a NF-e não travar no caixa.</p>
           </div>
-          <div className="inline-flex max-w-full rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-semibold">
+          <div className="inline-flex max-w-full rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-semibold gap-2">
             {(['ok', 'erro'] as const).map((c) => (
               <button
                 key={c}

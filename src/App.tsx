@@ -331,7 +331,7 @@ export default function App() {
           href={DATABIT.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-4 left-4 z-30 hidden max-w-[13rem] text-xs leading-snug text-slate-500 hover:text-slate-900 min-[1280px]:block"
+          className="fixed bottom-2 left-4 z-30 hidden max-w-[13rem] py-2 text-xs leading-snug text-slate-500 hover:text-slate-900 min-[1280px]:block"
         >
           Desenvolvido por <b className="font-semibold text-blue-700">{DATABIT.nome}</b>
           <br />

@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- Gerado por scripts/gerar-ferramentas.mjs: edite o catálogo, não este arquivo. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F8FAFC" />
+    <title>Calculadora de Markup e Margem de Lucro Real | DataBIT</title>
+    <meta name="description" content="Calcule o preço de venda pela margem real, com taxas de cartão e impostos, o lucro por unidade e o ponto de equilíbrio." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://databitsistemas.com.br/ferramentas/markup-margem/" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DataBIT Sistemas" />
+    <meta property="og:title" content="Calculadora de Markup e Margem de Lucro Real" />
+    <meta property="og:description" content="Calcule o preço de venda pela margem real, com taxas de cartão e impostos, o lucro por unidade e o ponto de equilíbrio." />
+    <meta property="og:url" content="https://databitsistemas.com.br/ferramentas/markup-margem/" />
+    <meta property="og:image" content="https://databitsistemas.com.br/og-databit.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Calculadora de Markup & Margem",
+      "url": "https://databitsistemas.com.br/ferramentas/markup-margem/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Navegador",
+      "inLanguage": "pt-BR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BRL"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "DataBIT Sistemas",
+        "url": "https://databitsistemas.com.br"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Como o preço é calculado?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Custo dividido por 1 menos a soma das taxas e da margem, todas em percentual sobre a venda."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que é ponto de equilíbrio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Quantas unidades por mês pagam os custos fixos, considerando o lucro por unidade e um único produto."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Por que 100% dá erro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Se taxas e margem consomem todo o preço, não sobra nada para pagar o custo."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://databitsistemas.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Ferramentas",
+          "item": "https://databitsistemas.com.br/ferramentas/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Calculadora de Markup & Margem",
+          "item": "https://databitsistemas.com.br/ferramentas/markup-margem/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/src/assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body data-ferramenta="margem">
+    <div id="topo"></div>
+    <main>
+      <div class="faixa pb-8 pt-6">
+        <nav aria-label="Você está em" class="trilha text-sm"><a href="../">Ferramentas</a> / Calculadora de Markup &amp; Margem</nav>
+        <h1 class="titulo-pagina mt-3">Calculadora de Markup &amp; Margem</h1>
+        <p class="mt-4 max-w-[65ch] text-lg">Informe custos e taxas e veja o preço que entrega a margem desejada.</p>
+        <p class="selo"><span aria-hidden="true">🔒</span> Processado no seu navegador: o que você digita não é enviado a nenhum servidor.</p>
+        <noscript><p class="mt-4 font-semibold">Ative o JavaScript para usar a ferramenta.</p></noscript>
+      </div>
+      <div id="ferramenta"></div>
+      <article class="texto faixa pb-16 pt-6">
+        <h2>Boas práticas</h2>
+        <h3 class="mt-6">Margem não é markup</h3>
+        <p>Somar 30% ao custo não dá 30% de margem sobre a venda.</p>
+        <h3 class="mt-6">Inclua todas as taxas</h3>
+        <p>Cartão, marketplace, comissão e impostos saem do preço de venda.</p>
+        <h3 class="mt-6">Revise quando o custo mudar</h3>
+        <p>Preço antigo com custo novo corrói o lucro sem aviso.</p>
+        <div id="convite" class="mt-8 min-h-72 max-w-3xl sm:min-h-64" data-titulo="Quer ver essa margem direto no seu sistema de vendas?" data-mensagem="Olá! Usei a calculadora de margem da DataBIT e quero falar sobre um sistema para minha loja."></div>
+        <h2>Perguntas frequentes</h2>
+        <details>
+          <summary>Como o preço é calculado?</summary>
+          <p>Custo dividido por 1 menos a soma das taxas e da margem, todas em percentual sobre a venda.</p>
+        </details>
+        <details>
+          <summary>O que é ponto de equilíbrio?</summary>
+          <p>Quantas unidades por mês pagam os custos fixos, considerando o lucro por unidade e um único produto.</p>
+        </details>
+        <details>
+          <summary>Por que 100% dá erro?</summary>
+          <p>Se taxas e margem consomem todo o preço, não sobra nada para pagar o custo.</p>
+        </details>
+      </article>
+    </main>
+    <div id="rodape"></div>
+    <script type="module" src="/src/ferramentas/main.tsx"></script>
+  </body>
+</html>

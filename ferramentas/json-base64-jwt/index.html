@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- Gerado por scripts/gerar-ferramentas.mjs: edite o catálogo, não este arquivo. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F8FAFC" />
+    <title>Formatador JSON, Base64 e Decodificador JWT | DataBIT</title>
+    <meta name="description" content="Valide e formate JSON, codifique e decodifique Base64 com acentos e inspecione o cabeçalho e o conteúdo de tokens JWT." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://databitsistemas.com.br/ferramentas/json-base64-jwt/" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DataBIT Sistemas" />
+    <meta property="og:title" content="Formatador JSON, Base64 e Decodificador JWT" />
+    <meta property="og:description" content="Valide e formate JSON, codifique e decodifique Base64 com acentos e inspecione o cabeçalho e o conteúdo de tokens JWT." />
+    <meta property="og:url" content="https://databitsistemas.com.br/ferramentas/json-base64-jwt/" />
+    <meta property="og:image" content="https://databitsistemas.com.br/og-databit.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "JSON, Base64 & JWT",
+      "url": "https://databitsistemas.com.br/ferramentas/json-base64-jwt/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Navegador",
+      "inLanguage": "pt-BR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BRL"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "DataBIT Sistemas",
+        "url": "https://databitsistemas.com.br"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "O token é enviado?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. A leitura é feita no navegador."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "A assinatura é verificada?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. Só o cabeçalho e o conteúdo são decodificados."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Aceita Base64 de URL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim, na decodificação."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://databitsistemas.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Ferramentas",
+          "item": "https://databitsistemas.com.br/ferramentas/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "JSON, Base64 & JWT",
+          "item": "https://databitsistemas.com.br/ferramentas/json-base64-jwt/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="preload" href="/src/assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body data-ferramenta="json-dev">
+    <div id="topo"></div>
+    <main>
+      <div class="faixa pb-8 pt-6">
+        <nav aria-label="Você está em" class="trilha text-sm"><a href="../">Ferramentas</a> / JSON, Base64 &amp; JWT</nav>
+        <h1 class="titulo-pagina mt-3">JSON, Base64 &amp; JWT</h1>
+        <p class="mt-4 max-w-[65ch] text-lg">Três utilitários de desenvolvimento em abas.</p>
+        <p class="selo"><span aria-hidden="true">🔒</span> Processado no seu navegador: o que você digita não é enviado a nenhum servidor.</p>
+        <noscript><p class="mt-4 font-semibold">Ative o JavaScript para usar a ferramenta.</p></noscript>
+      </div>
+      <div id="ferramenta"></div>
+      <article class="texto faixa pb-16 pt-6">
+        <h2>Boas práticas</h2>
+        <h3 class="mt-6">Base64 não é criptografia</h3>
+        <p>Qualquer um decodifica.</p>
+        <h3 class="mt-6">Não guarde segredo no payload</h3>
+        <p>O conteúdo do JWT é legível.</p>
+        <h3 class="mt-6">Verifique no servidor</h3>
+        <p>A assinatura precisa ser conferida pela aplicação.</p>
+        <div id="convite" class="mt-8 min-h-72 max-w-3xl sm:min-h-64" data-titulo="Precisa integrar sistemas por API?" data-mensagem="Olá! Usei as ferramentas de desenvolvimento da DataBIT e quero falar sobre integrações."></div>
+        <h2>Perguntas frequentes</h2>
+        <details>
+          <summary>O token é enviado?</summary>
+          <p>Não. A leitura é feita no navegador.</p>
+        </details>
+        <details>
+          <summary>A assinatura é verificada?</summary>
+          <p>Não. Só o cabeçalho e o conteúdo são decodificados.</p>
+        </details>
+        <details>
+          <summary>Aceita Base64 de URL?</summary>
+          <p>Sim, na decodificação.</p>
+        </details>
+      </article>
+    </main>
+    <div id="rodape"></div>
+    <script type="module" src="/src/ferramentas/main.tsx"></script>
+  </body>
+</html>

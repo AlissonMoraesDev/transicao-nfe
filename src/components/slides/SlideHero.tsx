@@ -42,7 +42,7 @@ export default function SlideHero({ next, onPresent, presenting }: SlideProps) {
     <motion.div variants={stagger} initial="hidden" animate="show" className="py-4">
       <motion.p variants={rise} className="mb-3 text-sm text-slate-600">
         Material Técnico Oficial •{' '}
-        <a href={DATABIT.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 font-semibold text-blue-700 underline underline-offset-4">
+        <a href={DATABIT.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-blue-700 underline underline-offset-4">
           {DATABIT.nome}
         </a>
       </motion.p>

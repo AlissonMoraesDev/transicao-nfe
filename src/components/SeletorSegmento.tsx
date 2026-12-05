@@ -9,7 +9,7 @@ export function SeletorSegmento({ valor, onChange, disabled }: Props) {
   const atual = PERFIS.find((p) => p.id === valor) ?? PERFIS[0]
   return (
     <div className="mb-4">
-      <div role="group" aria-label="Segmento do cliente" className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/80 p-1 lg:grid-cols-4">
+      <div role="group" aria-label="Segmento do cliente" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-200/80 p-1 lg:grid-cols-4">
         {PERFIS.map((p) => {
           const Icon = ICONE[p.id] ?? Building2
           const on = p.id === atual.id

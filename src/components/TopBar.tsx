@@ -32,7 +32,7 @@ export function TopBar({ index, total, presenting, onTogglePresent, onToqueTripl
   const pct = ((index + 1) / total) * 100
   const doc = SLIDES[index].doc
   return (
-    <header className="cabecalho-fixo fixed inset-x-0 top-0 z-40 touch-manipulation select-none border-b border-slate-200/80 bg-white/85 backdrop-blur-md" onClick={contarToque}>
+    <header className="cabecalho-fixo fixed inset-x-0 top-0 z-40 touch-manipulation select-none border-b border-slate-200/80 bg-white/90 backdrop-blur-xl" onClick={contarToque}>
       {/* Barra de progresso */}
       <div className="h-1 w-full overflow-hidden bg-slate-200/70">
         <motion.div

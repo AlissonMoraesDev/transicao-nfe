@@ -76,7 +76,7 @@ export default function SlideComparison(_: SlideProps) {
         <div
           role="tablist"
           aria-label="Cenário do comparativo"
-          className="relative inline-flex rounded-2xl bg-slate-200/80 p-1"
+          className="relative inline-flex rounded-2xl bg-slate-200/80 p-1 gap-2"
           onKeyDown={(e) => {
             if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
             e.preventDefault()
